@@ -68,7 +68,7 @@ public final class WardrobeScreen extends Screen {
         graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xE8202430);
         graphics.outline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF8C9EFF);
         graphics.centeredText(this.font, this.title, this.width / 2, top + 17, 0xFFFFFFFF);
-        graphics.drawCenteredString(this.font, "Selections are saved automatically", this.width / 2, top + 34, 0xFFB8C2D8);
+        graphics.centeredText(this.font, Component.literal("Selections are saved automatically"), this.width / 2, top + 34, 0xFFB8C2D8);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
