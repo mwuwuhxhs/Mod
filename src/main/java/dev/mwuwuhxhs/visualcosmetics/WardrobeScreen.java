@@ -1,6 +1,6 @@
 package dev.mwuwuhxhs.visualcosmetics;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -61,15 +61,15 @@ public final class WardrobeScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        this.extractBackground(graphics, mouseX, mouseY, partialTick);
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
         graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xE8202430);
-        graphics.renderOutline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF8C9EFF);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, top + 17, 0xFFFFFFFF);
+        graphics.outline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF8C9EFF);
+        graphics.centeredText(this.font, this.title, this.width / 2, top + 17, 0xFFFFFFFF);
         graphics.drawCenteredString(this.font, "Selections are saved automatically", this.width / 2, top + 34, 0xFFB8C2D8);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
