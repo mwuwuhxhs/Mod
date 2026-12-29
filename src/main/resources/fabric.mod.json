@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "visualcosmetics",
+  "version": "${version}",
+  "name": "Visual Cosmetics",
+  "description": "A client-side cosmetics wardrobe prototype with cape, wings and headwear selections.",
+  "authors": ["mwuwuhxhs"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.mwuwuhxhs.visualcosmetics.VisualCosmeticsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
