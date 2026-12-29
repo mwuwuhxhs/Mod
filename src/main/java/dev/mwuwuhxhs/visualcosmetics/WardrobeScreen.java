@@ -6,8 +6,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class WardrobeScreen extends Screen {
-    private static final int PANEL_WIDTH = 260;
-    private static final int PANEL_HEIGHT = 190;
+    private static final int PANEL_WIDTH = 280;
+    private static final int PANEL_HEIGHT = 205;
 
     public WardrobeScreen() {
         super(Component.literal("Visual Cosmetics"));
@@ -20,21 +20,32 @@ public final class WardrobeScreen extends Screen {
 
         this.addRenderableWidget(Button.builder(capeLabel(), button -> {
             CosmeticSelection.cape = CosmeticSelection.next(CosmeticSelection.cape);
+            CosmeticSelection.save();
             button.setMessage(capeLabel());
-        }).bounds(left + 20, top + 42, 220, 22).build());
+        }).bounds(left + 20, top + 55, 240, 22).build());
 
         this.addRenderableWidget(Button.builder(wingsLabel(), button -> {
             CosmeticSelection.wings = CosmeticSelection.next(CosmeticSelection.wings);
+            CosmeticSelection.save();
             button.setMessage(wingsLabel());
-        }).bounds(left + 20, top + 72, 220, 22).build());
+        }).bounds(left + 20, top + 85, 240, 22).build());
 
         this.addRenderableWidget(Button.builder(headwearLabel(), button -> {
             CosmeticSelection.headwear = CosmeticSelection.next(CosmeticSelection.headwear);
+            CosmeticSelection.save();
             button.setMessage(headwearLabel());
-        }).bounds(left + 20, top + 102, 220, 22).build());
+        }).bounds(left + 20, top + 115, 240, 22).build());
+
+        this.addRenderableWidget(Button.builder(Component.literal("Reset all"), button -> {
+            CosmeticSelection.cape = CosmeticSelection.Cape.NONE;
+            CosmeticSelection.wings = CosmeticSelection.Wings.NONE;
+            CosmeticSelection.headwear = CosmeticSelection.Headwear.NONE;
+            CosmeticSelection.save();
+            this.rebuildWidgets();
+        }).bounds(left + 20, top + 155, 115, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Close"), button -> this.onClose())
-                .bounds(left + 20, top + 145, 220, 20).build());
+                .bounds(left + 145, top + 155, 115, 20).build());
     }
 
     private static Component capeLabel() {
@@ -56,8 +67,8 @@ public final class WardrobeScreen extends Screen {
         int top = (this.height - PANEL_HEIGHT) / 2;
         graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xE8202430);
         graphics.renderOutline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF8C9EFF);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, top + 14, 0xFFFFFFFF);
-        graphics.drawCenteredString(this.font, "Choose a cosmetic style", this.width / 2, top + 28, 0xFFB8C2D8);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, top + 17, 0xFFFFFFFF);
+        graphics.drawCenteredString(this.font, "Selections are saved automatically", this.width / 2, top + 34, 0xFFB8C2D8);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
