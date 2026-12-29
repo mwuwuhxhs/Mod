@@ -11,6 +11,14 @@ public final class CosmeticSelection {
 
     private CosmeticSelection() {}
 
+    public static void load() {
+        CosmeticStore.load();
+    }
+
+    public static void save() {
+        CosmeticStore.save();
+    }
+
     public static Cape next(Cape current) {
         Cape[] values = Cape.values();
         return values[(current.ordinal() + 1) % values.length];
