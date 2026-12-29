@@ -1,0 +1,58 @@
+package dev.mwuwuhxhs.visualcosmetics;
+
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+final class CosmeticStore {
+    private static final Path FILE = FabricLoader.getInstance()
+            .getConfigDir()
+            .resolve("visualcosmetics.properties");
+
+    private CosmeticStore() {}
+
+    static void load() {
+        if (!Files.isRegularFile(FILE)) return;
+        Properties properties = new Properties();
+        try (InputStream input = Files.newInputStream(FILE)) {
+            properties.load(input);
+            CosmeticSelection.cape = enumValue(properties.getProperty("cape"),
+                    CosmeticSelection.Cape.class, CosmeticSelection.Cape.NONE);
+            CosmeticSelection.wings = enumValue(properties.getProperty("wings"),
+                    CosmeticSelection.Wings.class, CosmeticSelection.Wings.NONE);
+            CosmeticSelection.headwear = enumValue(properties.getProperty("headwear"),
+                    CosmeticSelection.Headwear.class, CosmeticSelection.Headwear.NONE);
+        } catch (IOException exception) {
+            System.err.println("[Visual Cosmetics] Could not load cosmetics: " + exception.getMessage());
+        }
+    }
+
+    static void save() {
+        Properties properties = new Properties();
+        properties.setProperty("cape", CosmeticSelection.cape.name());
+        properties.setProperty("wings", CosmeticSelection.wings.name());
+        properties.setProperty("headwear", CosmeticSelection.headwear.name());
+        try {
+            Files.createDirectories(FILE.getParent());
+            try (OutputStream output = Files.newOutputStream(FILE)) {
+                properties.store(output, "Visual Cosmetics selections");
+            }
+        } catch (IOException exception) {
+            System.err.println("[Visual Cosmetics] Could not save cosmetics: " + exception.getMessage());
+        }
+    }
+
+    private static <T extends Enum<T>> T enumValue(String value, Class<T> type, T fallback) {
+        if (value == null) return fallback;
+        try {
+            return Enum.valueOf(type, value);
+        } catch (IllegalArgumentException exception) {
+            return fallback;
+        }
+    }
+}
