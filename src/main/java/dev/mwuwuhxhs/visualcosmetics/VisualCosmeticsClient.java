@@ -23,6 +23,8 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        CosmeticSelection.load();
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_WARDROBE.consumeClick()) {
                 if (client.screen == null) {
