@@ -18,8 +18,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class CosmeticUpdater {
-    private static final URI RELEASE_API = URI.create(
-            "https://api.github.com/repos/mwuwuhxhs/Mod/releases/latest");
+    // Read the releases list and compare version numbers ourselves. GitHub's
+    // /releases/latest pointer can temporarily point at an older release when
+    // overlapping CI jobs finish out of order.
+    private static final URI RELEASES_API = URI.create(
+            "https://api.github.com/repos/mwuwuhxhs/Mod/releases?per_page=50");
     private static final URI RELEASE_INFO = URI.create(
             "https://github.com/mwuwuhxhs/Mod/releases/latest/download/latest.json");
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
@@ -41,9 +44,7 @@ public final class CosmeticUpdater {
             try {
                 String version;
                 try {
-                    String release = requestText(RELEASE_API);
-                    version = jsonValue(release, "tag_name");
-                    if (version != null) version = version.replaceFirst("^[vV]", "");
+                    version = newestReleaseVersion(requestText(RELEASES_API));
                 } catch (Exception apiError) {
                     version = null;
                 }
@@ -52,11 +53,11 @@ public final class CosmeticUpdater {
                     version = jsonValue(json, "version");
                 }
                 if (version == null || version.isBlank()) throw new IOException("Version info is missing");
-                latestVersion = version;
+                latestVersion = version.replaceFirst("^[vV]", "");
                 String installed = installedVersion();
-                updateAvailable = compareVersions(version, installed) > 0;
+                updateAvailable = compareVersions(latestVersion, installed) > 0;
                 status = updateAvailable
-                        ? "Update available: " + installed + " -> " + version
+                        ? "Update available: " + installed + " -> " + latestVersion
                         : "Latest version installed: " + installed;
                 action = updateAvailable ? "Download update" : "Check again";
             } catch (Exception e) {
@@ -66,6 +67,18 @@ public final class CosmeticUpdater {
                 RUNNING.set(false);
             }
         });
+    }
+
+    private static String newestReleaseVersion(String json) throws IOException {
+        Matcher matcher = Pattern.compile("\\\"tag_name\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"").matcher(json);
+        String newest = null;
+        while (matcher.find()) {
+            String tag = matcher.group(1);
+            if (tag.startsWith("v") || tag.startsWith("V")) tag = tag.substring(1);
+            if (newest == null || compareVersions(tag, newest) > 0) newest = tag;
+        }
+        if (newest == null) throw new IOException("No published release tags found");
+        return newest;
     }
 
     public static void installLatest() {
@@ -87,8 +100,9 @@ public final class CosmeticUpdater {
                         .findFirst().orElseThrow(() -> new IOException("Installed mod JAR not found"));
 
                 temporary = Files.createTempFile(installedJar.getParent(), "visualcosmetics-", ".download");
-                HttpRequest request = HttpRequest.newBuilder(URI.create(
-                        "https://github.com/mwuwuhxhs/Mod/releases/latest/download/visualcosmetics.jar"))
+                URI downloadUri = URI.create("https://github.com/mwuwuhxhs/Mod/releases/download/v"
+                        + latestVersion + "/visualcosmetics.jar");
+                HttpRequest request = HttpRequest.newBuilder(downloadUri)
                         .timeout(Duration.ofMinutes(2)).header("User-Agent", "VisualCosmetics-Updater").GET().build();
                 HttpResponse<Path> response = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20))
                         .followRedirects(HttpClient.Redirect.NORMAL).build()
@@ -118,7 +132,9 @@ public final class CosmeticUpdater {
 
     private static String requestText(URI uri) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(30))
-                .header("User-Agent", "VisualCosmetics-Updater").GET().build();
+                .header("User-Agent", "VisualCosmetics-Updater")
+                .header("Accept", "application/vnd.github+json")
+                .GET().build();
         HttpResponse<String> response = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
                 .followRedirects(HttpClient.Redirect.NORMAL).build()
                 .send(request, HttpResponse.BodyHandlers.ofString());
@@ -127,7 +143,7 @@ public final class CosmeticUpdater {
     }
 
     private static String jsonValue(String json, String key) {
-        Matcher matcher = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+        Matcher matcher = Pattern.compile("\\\"" + Pattern.quote(key) + "\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"").matcher(json);
         return matcher.find() ? matcher.group(1) : null;
     }
 
