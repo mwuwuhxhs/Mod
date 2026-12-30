@@ -93,11 +93,6 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                 return;
             }
 
-            if (CosmeticSelection.aura) {
-                spawnAura(client, player.getX(), player.getY(), player.getZ(),
-                        client.level.getGameTime());
-            }
-
             boolean onGround = player.onGround();
             if (!onGround && wasOnGround && player.getDeltaMovement().y > 0.0) {
                 jumpStarted = true;
@@ -124,26 +119,6 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
             throw new NoSuchMethodException("Screen.addRenderableWidget");
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not add Visual Cosmetics menu button", e);
-        }
-    }
-
-    private static void spawnAura(net.minecraft.client.Minecraft client,
-                                  double x, double y, double z, long tick) {
-        var level = client.level;
-        if (level == null) return;
-
-        DustParticleOptions cyan = new DustParticleOptions(0x55DDFB, 0.82F);
-        DustParticleOptions pale = new DustParticleOptions(0xDCEBFF, 0.62F);
-        for (int i = 0; i < 3; i++) {
-            double angle = tick * 0.105 + i * (Math.PI * 2.0 / 3.0);
-            double radius = 0.68 + 0.06 * Math.sin(tick * 0.08 + i);
-            double px = x + Math.cos(angle) * radius;
-            double pz = z + Math.sin(angle) * radius;
-            double py = y + 0.25 + i * 0.48 + 0.12 * Math.sin(tick * 0.12 + i * 1.7);
-            double tangentX = -Math.sin(angle) * 0.018;
-            double tangentZ = Math.cos(angle) * 0.018;
-            level.addParticle(i == 1 ? pale : cyan, px, py, pz,
-                    tangentX, 0.012, tangentZ);
         }
     }
 
