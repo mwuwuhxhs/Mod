@@ -35,6 +35,7 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
     public void onInitializeClient() {
         CosmeticSelection.load();
         CosmeticRenderLayer.register();
+        HudOverlay.register();
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
@@ -82,6 +83,7 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                             && !ResourcePackUpdater.actionLabel().equals("Загрузка Vanilla Touch...");
                 }
             }
+            HudOverlay.tick(client);
             while (OPEN_WARDROBE.consumeClick()) {
                 if (client.screen == null) client.setScreen(new WardrobeScreen());
             }

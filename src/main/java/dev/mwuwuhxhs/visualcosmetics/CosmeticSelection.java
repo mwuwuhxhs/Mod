@@ -22,6 +22,8 @@ public final class CosmeticSelection {
     public static boolean aura = false;
     public static Color jumpCircleColor = Color.CYAN;
     public static Color auraColor = Color.CYAN;
+    public static int hudTitleX = 8, hudTitleY = 8;
+    public static int hudCosmeticsX = 8, hudCosmeticsY = 30;
 
     private CosmeticSelection() {}
 
