@@ -59,6 +59,18 @@ public final class WardrobeScreen extends Screen {
             button.setMessage(auraLabel());
         }).bounds(cosmeticX, top + 204, cosmeticWidth, 22).build());
 
+        this.addRenderableWidget(Button.builder(jumpColorLabel(), button -> {
+            CosmeticSelection.jumpCircleColor = CosmeticSelection.next(CosmeticSelection.jumpCircleColor);
+            CosmeticSelection.save();
+            button.setMessage(jumpColorLabel());
+        }).bounds(cosmeticX, top + 232, cosmeticWidth, 22).build());
+
+        this.addRenderableWidget(Button.builder(auraColorLabel(), button -> {
+            CosmeticSelection.auraColor = CosmeticSelection.next(CosmeticSelection.auraColor);
+            CosmeticSelection.save();
+            button.setMessage(auraColorLabel());
+        }).bounds(cosmeticX, top + 260, cosmeticWidth, 22).build());
+
         this.addRenderableWidget(Button.builder(Component.literal("Сбросить косметику"), button -> {
             CosmeticSelection.cape = CosmeticSelection.Cape.NONE;
             CosmeticSelection.wings = CosmeticSelection.Wings.NONE;
@@ -66,9 +78,11 @@ public final class WardrobeScreen extends Screen {
             CosmeticSelection.mask = CosmeticSelection.Mask.NONE;
             CosmeticSelection.aura = false;
             CosmeticSelection.jumpCircle = false;
+            CosmeticSelection.auraColor = CosmeticSelection.Color.CYAN;
+            CosmeticSelection.jumpCircleColor = CosmeticSelection.Color.CYAN;
             CosmeticSelection.save();
             this.rebuildWidgets();
-        }).bounds(cosmeticX, top + 242, cosmeticWidth, 22).build());
+        }).bounds(cosmeticX, top + 292, cosmeticWidth, 22).build());
 
         // Keep updater and close controls in a separate right-hand column.
         updaterButton = this.addRenderableWidget(Button.builder(
@@ -87,6 +101,14 @@ public final class WardrobeScreen extends Screen {
 
     private static Component jumpCircleLabel() {
         return Component.literal("Круг приземления: " + (CosmeticSelection.jumpCircle ? "ВКЛ" : "ВЫКЛ"));
+    }
+
+    private static Component jumpColorLabel() {
+        return Component.literal("Цвет круга приземления: " + CosmeticSelection.jumpCircleColor.label);
+    }
+
+    private static Component auraColorLabel() {
+        return Component.literal("Цвет ауры: " + CosmeticSelection.auraColor.label);
     }
 
     private static Component auraLabel() {
@@ -130,11 +152,11 @@ public final class WardrobeScreen extends Screen {
         graphics.centeredText(this.font, Component.literal("ГАРДЕРОБ ПЕРСОНАЖА"), this.width / 2,
                 top + 29, 0xFFBBD7F5);
 
-        graphics.fill(left + 20, top + 52, left + 324, top + 274, 0x503B4D68);
+        graphics.fill(left + 20, top + 52, left + 324, top + 322, 0x503B4D68);
         graphics.centeredText(this.font, Component.literal("КОСМЕТИКА"), left + 172,
                 top + 54, 0xFF8CDBFF);
 
-        graphics.fill(left + 336, top + 52, right - 16, top + 274, 0x503B4D68);
+        graphics.fill(left + 336, top + 52, right - 16, top + 322, 0x503B4D68);
         graphics.centeredText(this.font, Component.literal("ОБНОВЛЕНИЕ"), sideCenter,
                 top + 96, 0xFF8CDBFF);
         graphics.centeredText(this.font, Component.literal(CosmeticUpdater.status()), sideCenter,
