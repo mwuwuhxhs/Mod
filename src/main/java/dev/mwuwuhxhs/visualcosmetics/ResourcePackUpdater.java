@@ -19,9 +19,9 @@ import java.util.zip.ZipInputStream;
 
 public final class ResourcePackUpdater {
     private static final URI VERSION_URL = URI.create(
-            "https://github.com/mwuwuhxhs/Mod/releases/latest/download/resourcepack-latest.json");
+            "https://github.com/mwuwuhxhs/Vanillatouch/releases/latest/download/latest.json");
     private static final URI ZIP_URL = URI.create(
-            "https://github.com/mwuwuhxhs/Mod/releases/latest/download/vanillatouch.zip");
+            "https://github.com/mwuwuhxhs/Vanillatouch/releases/latest/download/vanillatouch.zip");
     private static final String PACK_FOLDER = "Vanilla Touch";
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
     private static volatile String status = "Check resource pack updates";
