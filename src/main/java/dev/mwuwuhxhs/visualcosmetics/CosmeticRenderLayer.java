@@ -58,18 +58,35 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Restore the original broad, clean wing panels (the segmented version looked like floating blocks).
+        // Restore the feather-shaped wings from version 1.0.4.
         PartDefinition wings = root.addOrReplaceChild("wings", CubeListBuilder.create(), PartPose.ZERO);
-        wings.addOrReplaceChild("left_wing", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(0, -2, 0, 8, 11, 1),
-                PartPose.offset(3, -4, 2));
-        wings.addOrReplaceChild("right_wing", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-8, -2, 0, 8, 11, 1),
-                PartPose.offset(-3, -4, 2));
+        PartDefinition left = wings.addOrReplaceChild("left_wing", CubeListBuilder.create(), PartPose.offset(2, -1, 2));
+        left.addOrReplaceChild("left_inner", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(0, -2, 0, 4, 7, 1), PartPose.ZERO);
+        left.addOrReplaceChild("left_outer_top", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(3, -3, 0, 4, 5, 1), PartPose.ZERO);
+        left.addOrReplaceChild("left_feather_a", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(4, 1, 0, 4, 6, 1), PartPose.ZERO);
+        left.addOrReplaceChild("left_feather_b", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(2, 4, 0, 4, 5, 1), PartPose.ZERO);
+        left.addOrReplaceChild("left_feather_c", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(0, 5, 0, 3, 4, 1), PartPose.ZERO);
+
+        PartDefinition right = wings.addOrReplaceChild("right_wing", CubeListBuilder.create(), PartPose.offset(-2, -1, 2));
+        right.addOrReplaceChild("right_inner", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4, -2, 0, 4, 7, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_outer_top", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-7, -3, 0, 4, 5, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_feather_a", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-8, 1, 0, 4, 6, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_feather_b", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-6, 4, 0, 4, 5, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_feather_c", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3, 5, 0, 3, 4, 1), PartPose.ZERO);
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
         cape.addOrReplaceChild("cloth", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-5, -2, 3.2F, 10, 16, 1), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-5, 1, 3.2F, 10, 16, 1), PartPose.ZERO);
 
         // Chinese straw hat: a broad rounded disc brim with a low, gently stepped raised centre.
         PartDefinition hat = root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
@@ -173,9 +190,9 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             crown.visible = part == Part.HEADWEAR
                     && CosmeticSelection.headwear == CosmeticSelection.Headwear.ROYAL_CROWN;
 
-            float flap = (float) Math.sin(state.ageInTicks * 0.075F) * 0.065F;
-            wings.getChild("left_wing").zRot = -0.10F - flap;
-            wings.getChild("right_wing").zRot = 0.10F + flap;
+            float flap = (float) Math.sin(state.ageInTicks * 0.075F) * 0.035F;
+            wings.getChild("left_wing").zRot = -0.035F - flap;
+            wings.getChild("right_wing").zRot = 0.035F + flap;
             cape.xRot = 0.08F + (float) Math.sin(state.ageInTicks * 0.045F) * 0.025F;
         }
     }
