@@ -26,8 +26,8 @@ public final class CosmeticUpdater {
     private static final URI RELEASE_INFO = URI.create(
             "https://github.com/mwuwuhxhs/Mod/releases/latest/download/latest.json");
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
-    private static volatile String status = "Press to check for updates";
-    private static volatile String action = "Check for updates";
+    private static volatile String status = "Нажмите «Проверить обновления»";
+    private static volatile String action = "Проверить обновления";
     private static volatile String latestVersion = "";
     private static volatile boolean updateAvailable;
 
@@ -38,8 +38,8 @@ public final class CosmeticUpdater {
 
     public static void checkForUpdates() {
         if (!RUNNING.compareAndSet(false, true)) return;
-        action = "Checking...";
-        status = "Checking GitHub for a newer version...";
+        action = "Проверка...";
+        status = "Подключаюсь к GitHub и проверяю версию...";
         CompletableFuture.runAsync(() -> {
             try {
                 String version;
@@ -57,12 +57,12 @@ public final class CosmeticUpdater {
                 String installed = installedVersion();
                 updateAvailable = compareVersions(latestVersion, installed) > 0;
                 status = updateAvailable
-                        ? "Update available: " + installed + " -> " + latestVersion
-                        : "Latest version installed: " + installed;
-                action = updateAvailable ? "Download update" : "Check again";
+                        ? "Доступна версия " + latestVersion + " (установлена " + installed + ")"
+                        : "Установлена последняя версия: " + installed;
+                action = updateAvailable ? "Установить обновление" : "Проверить снова";
             } catch (Exception e) {
-                status = "Version check failed: " + message(e);
-                action = "Retry check";
+                status = "Ошибка проверки: " + message(e);
+                action = "Повторить";
             } finally {
                 RUNNING.set(false);
             }
@@ -87,8 +87,8 @@ public final class CosmeticUpdater {
             return;
         }
         if (!RUNNING.compareAndSet(false, true)) return;
-        action = "Downloading...";
-        status = "Downloading version " + latestVersion + "...";
+        action = "Загрузка...";
+        status = "Скачиваю версию " + latestVersion + "...";
         CompletableFuture.runAsync(() -> {
             Path temporary = null;
             try {
@@ -112,10 +112,10 @@ public final class CosmeticUpdater {
                 Files.move(temporary, installedJar, StandardCopyOption.REPLACE_EXISTING);
                 temporary = null;
                 updateAvailable = false;
-                status = "Version " + latestVersion + " installed. Restart Minecraft.";
+                status = "Версия " + latestVersion + " загружена. Перезапустите Minecraft.";
                 action = "Check again";
             } catch (Exception e) {
-                status = "Download failed: " + message(e);
+                status = "Ошибка загрузки: " + message(e);
                 action = "Retry check";
             } finally {
                 if (temporary != null) try { Files.deleteIfExists(temporary); } catch (IOException ignored) {}
