@@ -47,9 +47,9 @@ public final class WardrobeScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("Close"), button -> this.onClose())
                 .bounds(left + 145, top + 155, 115, 20).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("Check / install update"), button -> {
-            CosmeticUpdater.installLatest();
-            button.setMessage(Component.literal("Downloading..."));
+        this.addRenderableWidget(Button.builder(Component.literal(CosmeticUpdater.actionLabel()), button -> {
+            if (CosmeticUpdater.actionLabel().equals("Download update")) CosmeticUpdater.installLatest();
+            else CosmeticUpdater.checkForUpdates();
         }).bounds(left + 20, top + 188, 240, 22).build());
     }
 
@@ -76,6 +76,13 @@ public final class WardrobeScreen extends Screen {
         graphics.centeredText(this.font, this.title, this.width / 2, top + 17, 0xFFFFFFFF);
         graphics.centeredText(this.font, Component.literal("Selections are saved automatically"), this.width / 2, top + 34, 0xFFB8C2D8);
         graphics.centeredText(this.font, Component.literal(CosmeticUpdater.status()), this.width / 2, top + 220, 0xFFB8C2D8);
+        for (var widget : this.children()) {
+            if (widget instanceof Button button && button.getY() == top + 188) {
+                button.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
+                button.active = !CosmeticUpdater.actionLabel().equals("Checking...")
+                        && !CosmeticUpdater.actionLabel().equals("Downloading...");
+            }
+        }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
