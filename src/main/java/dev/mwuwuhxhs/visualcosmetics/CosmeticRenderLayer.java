@@ -58,76 +58,56 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Broad feathered silhouettes, attached close to the shoulder blades.
+        // Restore the original broad, clean wing panels (the segmented version looked like floating blocks).
         PartDefinition wings = root.addOrReplaceChild("wings", CubeListBuilder.create(), PartPose.ZERO);
-        PartDefinition left = wings.addOrReplaceChild("left_wing", CubeListBuilder.create(), PartPose.offset(2, -1, 2));
-        left.addOrReplaceChild("left_inner", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(0, -2, 0, 4, 7, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_outer_top", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(3, -3, 0, 4, 5, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_feather_a", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(4, 1, 0, 4, 6, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_feather_b", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(2, 4, 0, 4, 5, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_feather_c", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(0, 5, 0, 3, 4, 1), PartPose.ZERO);
-
-        PartDefinition right = wings.addOrReplaceChild("right_wing", CubeListBuilder.create(), PartPose.offset(-2, -1, 2));
-        right.addOrReplaceChild("right_inner", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -2, 0, 4, 7, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_outer_top", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-7, -3, 0, 4, 5, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_feather_a", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-8, 1, 0, 4, 6, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_feather_b", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-6, 4, 0, 4, 5, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_feather_c", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-3, 5, 0, 3, 4, 1), PartPose.ZERO);
+        wings.addOrReplaceChild("left_wing", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(0, -2, 0, 8, 11, 1),
+                PartPose.offset(3, -4, 2));
+        wings.addOrReplaceChild("right_wing", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-8, -2, 0, 8, 11, 1),
+                PartPose.offset(-3, -4, 2));
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
         cape.addOrReplaceChild("cloth", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-5, -5, 3.2F, 10, 16, 1), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-5, -2, 3.2F, 10, 16, 1), PartPose.ZERO);
 
-        // Chinese straw hat: a flat, round-ish octagonal brim with only its centre raised.
+        // Chinese straw hat: a broad rounded disc brim with a low, gently stepped raised centre.
         PartDefinition hat = root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-        hat.addOrReplaceChild("brim_center", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -8.7F, -4, 8, 1, 8), PartPose.ZERO);
-        hat.addOrReplaceChild("brim_x", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-7, -8.7F, -2, 14, 1, 4), PartPose.ZERO);
-        hat.addOrReplaceChild("brim_z", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-2, -8.7F, -7, 4, 1, 14), PartPose.ZERO);
+        hat.addOrReplaceChild("brim_mid", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-7, -8.7F, -3, 14, 1, 6), PartPose.ZERO);
+        hat.addOrReplaceChild("brim_side", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-5, -8.7F, -6, 10, 1, 12), PartPose.ZERO);
+        hat.addOrReplaceChild("brim_front_back", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3, -8.7F, -7, 6, 1, 14), PartPose.ZERO);
         hat.addOrReplaceChild("brim_corner_fl", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-6, -8.7F, -6, 3, 1, 3), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-5, -8.7F, -5, 2, 1, 2), PartPose.ZERO);
         hat.addOrReplaceChild("brim_corner_fr", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(3, -8.7F, -6, 3, 1, 3), PartPose.ZERO);
+                .texOffs(0, 0).addBox(3, -8.7F, -5, 2, 1, 2), PartPose.ZERO);
         hat.addOrReplaceChild("brim_corner_bl", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-6, -8.7F, 3, 3, 1, 3), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-5, -8.7F, 3, 2, 1, 2), PartPose.ZERO);
         hat.addOrReplaceChild("brim_corner_br", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(3, -8.7F, 3, 3, 1, 3), PartPose.ZERO);
-        // Solid stepped centre: no hollow ring or separate lower band.
+                .texOffs(0, 0).addBox(3, -8.7F, 3, 2, 1, 2), PartPose.ZERO);
         hat.addOrReplaceChild("raised_center_lower", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4, -10.0F, -4, 8, 2, 8), PartPose.ZERO);
         hat.addOrReplaceChild("raised_center_upper", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-2.5F, -11.5F, -2.5F, 5, 2, 5), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-3, -11.2F, -3, 6, 1.2F, 6), PartPose.ZERO);
         hat.addOrReplaceChild("raised_center_top", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-1, -12.5F, -1, 2, 1, 2), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-2, -12.0F, -2, 4, 1, 4), PartPose.ZERO);
 
-        // Closed, solid gold crown rather than an open band.
+        // Classic solid royal crown: a broad crown body with four short corner tips, no central plunger spike.
         PartDefinition crown = root.addOrReplaceChild("crown", CubeListBuilder.create(), PartPose.ZERO);
-        crown.addOrReplaceChild("crown_base", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -10, -4, 8, 2, 8), PartPose.ZERO);
-        crown.addOrReplaceChild("crown_top_lower", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-3, -11, -3, 6, 1, 6), PartPose.ZERO);
-        crown.addOrReplaceChild("crown_top", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-2, -12, -2, 4, 1, 4), PartPose.ZERO);
-        crown.addOrReplaceChild("front_point", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-1, -14, -1, 2, 2, 2), PartPose.ZERO);
-        crown.addOrReplaceChild("left_point", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -12, -1, 2, 2, 2), PartPose.ZERO);
-        crown.addOrReplaceChild("right_point", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(2, -12, -1, 2, 2, 2), PartPose.ZERO);
-        crown.addOrReplaceChild("back_point", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-1, -12, 2, 2, 2, 2), PartPose.ZERO);
+        crown.addOrReplaceChild("crown_rim", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-5, -9, -5, 10, 2, 10), PartPose.ZERO);
+        crown.addOrReplaceChild("crown_body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4, -12, -4, 8, 3, 8), PartPose.ZERO);
+        crown.addOrReplaceChild("front_tip", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-1, -14, -4, 2, 2, 2), PartPose.ZERO);
+        crown.addOrReplaceChild("back_tip", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-1, -14, 2, 2, 2, 2), PartPose.ZERO);
+        crown.addOrReplaceChild("left_tip", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4, -14, -1, 2, 2, 2), PartPose.ZERO);
+        crown.addOrReplaceChild("right_tip", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(2, -14, -1, 2, 2, 2), PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 64, 64);
     }
@@ -193,9 +173,9 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             crown.visible = part == Part.HEADWEAR
                     && CosmeticSelection.headwear == CosmeticSelection.Headwear.ROYAL_CROWN;
 
-            float flap = (float) Math.sin(state.ageInTicks * 0.075F) * 0.035F;
-            wings.getChild("left_wing").zRot = -0.035F - flap;
-            wings.getChild("right_wing").zRot = 0.035F + flap;
+            float flap = (float) Math.sin(state.ageInTicks * 0.075F) * 0.065F;
+            wings.getChild("left_wing").zRot = -0.10F - flap;
+            wings.getChild("right_wing").zRot = 0.10F + flap;
             cape.xRot = 0.08F + (float) Math.sin(state.ageInTicks * 0.045F) * 0.025F;
         }
     }

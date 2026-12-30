@@ -53,15 +53,15 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
         var level = client.level;
         if (level == null) return;
 
-        DustParticleOptions dust = new DustParticleOptions(0xDCEBFF, 0.75F);
-        int points = 48;
+        DustParticleOptions dust = new DustParticleOptions(0xDCEBFF, 1.05F);
+        int points = 80;
         for (int i = 0; i < points; i++) {
             double angle = (Math.PI * 2.0 * i) / points;
             double dx = Math.cos(angle);
             double dz = Math.sin(angle);
-            double startRadius = 0.22;
+            double startRadius = 0.42;
             level.addParticle(dust, x + dx * startRadius, y, z + dz * startRadius,
-                    dx * 0.105, 0.012, dz * 0.105);
+                    dx * 0.145, 0.012, dz * 0.145);
         }
     }
 }
