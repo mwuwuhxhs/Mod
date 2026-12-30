@@ -31,6 +31,8 @@ final class CosmeticStore {
                     CosmeticSelection.Mask.class, CosmeticSelection.Mask.NONE);
             CosmeticSelection.jumpCircle = Boolean.parseBoolean(properties.getProperty("jumpCircle", "true"));
             CosmeticSelection.aura = Boolean.parseBoolean(properties.getProperty("aura", "false"));
+            CosmeticSelection.jumpCircleColor = enumValue(properties.getProperty("jumpCircleColor"), CosmeticSelection.Color.class, CosmeticSelection.Color.CYAN);
+            CosmeticSelection.auraColor = enumValue(properties.getProperty("auraColor"), CosmeticSelection.Color.class, CosmeticSelection.Color.CYAN);
         } catch (IOException exception) {
             System.err.println("[Visual Cosmetics] Could not load cosmetics: " + exception.getMessage());
         }
@@ -44,6 +46,8 @@ final class CosmeticStore {
         properties.setProperty("mask", CosmeticSelection.mask.name());
         properties.setProperty("jumpCircle", Boolean.toString(CosmeticSelection.jumpCircle));
         properties.setProperty("aura", Boolean.toString(CosmeticSelection.aura));
+        properties.setProperty("jumpCircleColor", CosmeticSelection.jumpCircleColor.name());
+        properties.setProperty("auraColor", CosmeticSelection.auraColor.name());
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream output = Files.newOutputStream(FILE)) {
