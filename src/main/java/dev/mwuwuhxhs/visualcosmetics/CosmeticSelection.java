@@ -1,9 +1,9 @@
 package dev.mwuwuhxhs.visualcosmetics;
 
 public final class CosmeticSelection {
-    public enum Cape { NONE, MIDNIGHT, SUNSET, EMERALD }
-    public enum Wings { NONE, ANGEL, DEMON, CRYSTAL }
-    public enum Headwear { NONE, CROWN, HALO, CAT_EARS }
+    public enum Cape { NONE, BLACK, WHITE }
+    public enum Wings { NONE, BLACK, WHITE }
+    public enum Headwear { NONE, STRAW_HAT, ROYAL_CROWN }
 
     public static Cape cape = Cape.NONE;
     public static Wings wings = Wings.NONE;
@@ -11,24 +11,17 @@ public final class CosmeticSelection {
 
     private CosmeticSelection() {}
 
-    public static void load() {
-        CosmeticStore.load();
-    }
-
-    public static void save() {
-        CosmeticStore.save();
-    }
+    public static void load() { CosmeticStore.load(); }
+    public static void save() { CosmeticStore.save(); }
 
     public static Cape next(Cape current) {
         Cape[] values = Cape.values();
         return values[(current.ordinal() + 1) % values.length];
     }
-
     public static Wings next(Wings current) {
         Wings[] values = Wings.values();
         return values[(current.ordinal() + 1) % values.length];
     }
-
     public static Headwear next(Headwear current) {
         Headwear[] values = Headwear.values();
         return values[(current.ordinal() + 1) % values.length];
