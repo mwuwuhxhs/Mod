@@ -70,9 +70,9 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         addWingGeometry(right, -1.0F);
 
         PartDefinition aura = root.addOrReplaceChild("aura", CubeListBuilder.create(), PartPose.ZERO);
-        for (int i = 0; i < 56; i++) {
+        for (int i = 0; i < 64; i++) {
             aura.addOrReplaceChild("ribbon_" + i, CubeListBuilder.create().texOffs(0, 0)
-                    .addBox(-0.15F, -0.22F, -0.035F, 0.30F, 0.44F, 0.07F), PartPose.ZERO);
+                    .addBox(-0.23F, -0.16F, -0.035F, 0.46F, 0.32F, 0.07F), PartPose.ZERO);
         }
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
@@ -207,7 +207,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             hat = root.getChild("hat");
             crown = root.getChild("crown");
             aura = root.getChild("aura");
-            auraSegments = new ModelPart[56];
+            auraSegments = new ModelPart[64];
             for (int i = 0; i < auraSegments.length; i++) {
                 auraSegments[i] = aura.getChild("ribbon_" + i);
             }
@@ -225,17 +225,20 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             aura.visible = part == Part.AURA && CosmeticSelection.aura;
 
             if (part == Part.AURA) {
-                // A single continuous-looking ribbon travels upward, then re-enters at the feet.
-                double phase = (state.ageInTicks * 0.01) % 1.0;
+                // One broad helical ribbon wraps the torso, rises from the waist to above the shoulders,
+                // and visibly rotates around the player instead of hovering over the head.
+                double rotation = state.ageInTicks * 0.105;
                 for (int i = 0; i < auraSegments.length; i++) {
-                    double progress = (i / (double) auraSegments.length + phase) % 1.0;
-                    double angle = progress * Math.PI * 2.0 * 1.65;
-                    float radius = 0.62F;
+                    double progress = i / (double) (auraSegments.length - 1);
+                    double angle = progress * Math.PI * 2.0 * 1.55 + rotation;
+                    float radius = 0.78F;
                     ModelPart segment = auraSegments[i];
                     segment.setPos((float) Math.cos(angle) * radius,
-                            -1.0F - (float) progress * 22.0F,
+                            11.5F - (float) progress * 13.0F,
                             (float) Math.sin(angle) * radius);
+                    // Segment's long axis follows the helical tangent.
                     segment.yRot = (float) angle + (float) (Math.PI * 0.5);
+                    segment.xRot = -0.34F;
                 }
             }
 
