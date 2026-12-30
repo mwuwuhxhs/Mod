@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -127,7 +127,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         private final ModelPart cape;
 
         private CosmeticModel(ModelPart root) {
-            super(root, RenderType::entityCutoutNoCull);
+            super(root, RenderTypes::entityCutout);
             wings = root.getChild("wings");
             leftWing = wings.getChild("left_wing");
             rightWing = wings.getChild("right_wing");
