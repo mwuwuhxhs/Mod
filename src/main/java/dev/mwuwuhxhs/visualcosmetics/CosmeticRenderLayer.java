@@ -72,7 +72,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         PartDefinition aura = root.addOrReplaceChild("aura", CubeListBuilder.create(), PartPose.ZERO);
         for (int i = 0; i < 64; i++) {
             aura.addOrReplaceChild("ribbon_" + i, CubeListBuilder.create().texOffs(0, 0)
-                    .addBox(-0.23F, -0.16F, -0.035F, 0.46F, 0.32F, 0.07F), PartPose.ZERO);
+                    .addBox(-0.8F, -0.32F, -0.12F, 1.6F, 0.64F, 0.24F), PartPose.ZERO);
         }
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
@@ -231,10 +231,10 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
                 for (int i = 0; i < auraSegments.length; i++) {
                     double progress = i / (double) (auraSegments.length - 1);
                     double angle = progress * Math.PI * 2.0 * 1.55 + rotation;
-                    float radius = 0.78F;
+                    float radius = 5.2F;
                     ModelPart segment = auraSegments[i];
                     segment.setPos((float) Math.cos(angle) * radius,
-                            11.5F - (float) progress * 13.0F,
+                            21.0F - (float) progress * 28.0F,
                             (float) Math.sin(angle) * radius);
                     // Segment's long axis follows the helical tangent.
                     segment.yRot = (float) angle + (float) (Math.PI * 0.5);
