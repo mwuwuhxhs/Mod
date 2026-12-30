@@ -41,7 +41,7 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                                 CosmeticUpdater.checkForUpdates();
                             }
                             button.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
-                        }).bounds(screen.width / 2 - 205, screen.height - 30, 200, 20).build());
+                        }).bounds(screen.width / 2 - 100, screen.height - 54, 200, 20).build());
                 resourcePackUpdateButton = screen.addRenderableWidget(Button.builder(
                         Component.literal(ResourcePackUpdater.actionLabel()), button -> {
                             if (ResourcePackUpdater.actionLabel().equals("Download pack update")) {
@@ -50,7 +50,7 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                                 ResourcePackUpdater.checkForUpdates();
                             }
                             button.setMessage(Component.literal(ResourcePackUpdater.actionLabel()));
-                        }).bounds(screen.width / 2 + 5, screen.height - 30, 200, 20).build());
+                        }).bounds(screen.width / 2 - 100, screen.height - 30, 200, 20).build());
             } else {
                 mainMenuUpdateButton = null;
                 resourcePackUpdateButton = null;
