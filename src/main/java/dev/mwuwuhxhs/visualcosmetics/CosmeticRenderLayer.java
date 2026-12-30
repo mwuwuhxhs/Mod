@@ -1,6 +1,7 @@
 package dev.mwuwuhxhs.visualcosmetics;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.Minecraft;
@@ -158,6 +159,9 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
 
         if (CosmeticSelection.aura && !client.options.getCameraType().isFirstPerson()) {
             poseStack.pushPose();
+            // Cancel the avatar's facing rotation: the orbit follows the player's
+            // world position, but does not inherit torso/body yaw.
+            poseStack.mulPose(Axis.YP.rotationDegrees(-yRot));
             renderColoredCutoutModel(auraModel, TEXTURE, poseStack, collector, light, state, 0xFF73E9FF, 0);
             poseStack.popPose();
         }
