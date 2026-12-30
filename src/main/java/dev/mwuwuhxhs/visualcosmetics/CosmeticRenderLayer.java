@@ -3,7 +3,7 @@ package dev.mwuwuhxhs.visualcosmetics;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -20,7 +20,7 @@ import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/elytra.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("visualcosmetics", "textures/entity/cosmetics.png");
     private static final ModelLayerLocation MODEL_LAYER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath("visualcosmetics", "cosmetics"), "main");
 
@@ -30,7 +30,10 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         ModelLayerRegistry.registerModelLayer(MODEL_LAYER, CosmeticRenderLayer::createLayer);
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?>) {
-                helper.register(new CosmeticRenderLayer(renderer, context.getModelSet().bakeLayer(MODEL_LAYER)));
+                @SuppressWarnings("unchecked")
+                RenderLayerParent<AvatarRenderState, PlayerModel> playerRenderer =
+                        (RenderLayerParent<AvatarRenderState, PlayerModel>) renderer;
+                helper.register(new CosmeticRenderLayer(playerRenderer, context.getModelSet().bakeLayer(MODEL_LAYER)));
             }
         });
     }
