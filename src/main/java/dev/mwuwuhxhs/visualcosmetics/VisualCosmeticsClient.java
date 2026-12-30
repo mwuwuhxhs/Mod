@@ -33,7 +33,8 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
-                mainMenuUpdateButton = screen.addRenderableWidget(Button.builder(
+                ScreenAccessor accessor = (ScreenAccessor) screen;
+                mainMenuUpdateButton = (Button) accessor.visualcosmetics$addRenderableWidget(Button.builder(
                         Component.literal(CosmeticUpdater.actionLabel()), button -> {
                             if (CosmeticUpdater.actionLabel().equals("Download update")) {
                                 CosmeticUpdater.installLatest();
@@ -42,9 +43,9 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                             }
                             button.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
                         }).bounds(screen.width / 2 - 100, screen.height - 54, 200, 20).build());
-                resourcePackUpdateButton = screen.addRenderableWidget(Button.builder(
+                resourcePackUpdateButton = (Button) accessor.visualcosmetics$addRenderableWidget(Button.builder(
                         Component.literal(ResourcePackUpdater.actionLabel()), button -> {
-                            if (ResourcePackUpdater.actionLabel().equals("Download pack update")) {
+                            if (ResourcePackUpdater.actionLabel().equals("Скачать Vanilla Touch")) {
                                 ResourcePackUpdater.installLatest();
                             } else {
                                 ResourcePackUpdater.checkForUpdates();
@@ -64,8 +65,8 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                         && !CosmeticUpdater.actionLabel().equals("Downloading...");
                 if (resourcePackUpdateButton != null) {
                     resourcePackUpdateButton.setMessage(Component.literal(ResourcePackUpdater.actionLabel()));
-                    resourcePackUpdateButton.active = !ResourcePackUpdater.actionLabel().equals("Checking pack...")
-                            && !ResourcePackUpdater.actionLabel().equals("Downloading pack...");
+                    resourcePackUpdateButton.active = !ResourcePackUpdater.actionLabel().equals("Проверка Vanilla Touch...")
+                            && !ResourcePackUpdater.actionLabel().equals("Загрузка Vanilla Touch...");
                 }
             }
             while (OPEN_WARDROBE.consumeClick()) {
