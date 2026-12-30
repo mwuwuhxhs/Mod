@@ -231,10 +231,10 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
                 for (int i = 0; i < auraSegments.length; i++) {
                     double progress = i / (double) (auraSegments.length - 1);
                     double angle = progress * Math.PI * 2.0 * 1.55 + rotation;
-                    float radius = 5.2F;
+                    float radius = 8.4F;
                     ModelPart segment = auraSegments[i];
                     segment.setPos((float) Math.cos(angle) * radius,
-                            21.0F - (float) progress * 28.0F,
+                            18.0F - (float) progress * 24.0F,
                             (float) Math.sin(angle) * radius);
                     // Segment's long axis follows the helical tangent.
                     segment.yRot = (float) angle + (float) (Math.PI * 0.5);
