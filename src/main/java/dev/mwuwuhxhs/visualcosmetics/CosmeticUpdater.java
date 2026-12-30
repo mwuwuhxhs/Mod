@@ -115,7 +115,7 @@ public final class CosmeticUpdater {
     }
 
     private static String jsonValue(String json, String key) {
-        Matcher matcher = Pattern.compile("\\"" + Pattern.quote(key) + "\\"\\s*:\\s*\\"([^\\"]+)\\"").matcher(json);
+        Matcher matcher = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
         return matcher.find() ? matcher.group(1) : null;
     }
 
