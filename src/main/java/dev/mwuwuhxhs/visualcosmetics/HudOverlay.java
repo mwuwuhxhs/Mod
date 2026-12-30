@@ -19,7 +19,7 @@ public final class HudOverlay {
 
     private HudOverlay() {}
 
-    public static void register() {
+    public static void toggleEditing() { editing = !editing; dragging = -1; }\n\n    public static void register() {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("visualcosmetics", "overlay"),
                 HudOverlay::render);
     }

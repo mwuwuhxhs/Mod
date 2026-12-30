@@ -26,7 +26,7 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
             Identifier.fromNamespaceAndPath("visualcosmetics", "main")
     );
 
-    private static final KeyMapping OPEN_WARDROBE = KeyMappingHelper.registerKeyMapping(
+    private static final KeyMapping TOGGLE_HUD_EDIT = KeyMappingHelper.registerKeyMapping(\n            new KeyMapping("key.visualcosmetics.edit_hud", InputConstants.Type.KEYSYM,\n                    InputConstants.KEY_F8, CATEGORY)\n    );\n\n    private static final KeyMapping OPEN_WARDROBE = KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.visualcosmetics.open_wardrobe", InputConstants.Type.KEYSYM,
                     InputConstants.KEY_O, CATEGORY)
     );
@@ -83,7 +83,7 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                             && !ResourcePackUpdater.actionLabel().equals("Загрузка Vanilla Touch...");
                 }
             }
-            HudOverlay.tick(client);
+            while (TOGGLE_HUD_EDIT.consumeClick()) HudOverlay.toggleEditing();\n            HudOverlay.tick(client);
             while (OPEN_WARDROBE.consumeClick()) {
                 if (client.screen == null) client.setScreen(new WardrobeScreen());
             }
