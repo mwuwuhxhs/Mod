@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 
 public final class WardrobeScreen extends Screen {
     private static final int PANEL_WIDTH = 280;
-    private static final int PANEL_HEIGHT = 205;
+    private static final int PANEL_HEIGHT = 240;
 
     public WardrobeScreen() {
         super(Component.literal("Visual Cosmetics"));
@@ -46,6 +46,11 @@ public final class WardrobeScreen extends Screen {
 
         this.addRenderableWidget(Button.builder(Component.literal("Close"), button -> this.onClose())
                 .bounds(left + 145, top + 155, 115, 20).build());
+
+        this.addRenderableWidget(Button.builder(Component.literal("Check / install update"), button -> {
+            CosmeticUpdater.installLatest();
+            button.setMessage(Component.literal("Downloading..."));
+        }).bounds(left + 20, top + 188, 240, 22).build());
     }
 
     private static Component capeLabel() {
@@ -70,6 +75,7 @@ public final class WardrobeScreen extends Screen {
         graphics.outline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF8C9EFF);
         graphics.centeredText(this.font, this.title, this.width / 2, top + 17, 0xFFFFFFFF);
         graphics.centeredText(this.font, Component.literal("Selections are saved automatically"), this.width / 2, top + 34, 0xFFB8C2D8);
+        graphics.centeredText(this.font, Component.literal(CosmeticUpdater.status()), this.width / 2, top + 220, 0xFFB8C2D8);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
