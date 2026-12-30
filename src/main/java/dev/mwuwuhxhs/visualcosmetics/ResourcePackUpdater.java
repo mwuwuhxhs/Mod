@@ -22,7 +22,6 @@ public final class ResourcePackUpdater {
             "https://github.com/mwuwuhxhs/Mod/releases/latest/download/resourcepack-latest.json");
     private static final URI ZIP_URL = URI.create(
             "https://github.com/mwuwuhxhs/Mod/releases/latest/download/vanillatouch.zip");
-    private static final String INSTALLED_VERSION = "1.0.0";
     private static final String PACK_FOLDER = "Vanilla Touch";
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
     private static volatile String status = "Check resource pack updates";
@@ -42,13 +41,15 @@ public final class ResourcePackUpdater {
         CompletableFuture.runAsync(() -> {
             try {
                 String json = requestText(VERSION_URL);
-                String version = json.replaceAll("(?s).*?\\"version\\"\\s*:\\s*\\"([^\\"]+)\\".*", "$1");
-                if (version.equals(json) || version.isBlank())
-                    throw new IOException("Resource pack version is missing");
+                java.util.regex.Matcher matcher = java.util.regex.Pattern
+                        .compile("\\\"version\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"").matcher(json);
+                if (!matcher.find()) throw new IOException("Resource pack version is missing");
+                String version = matcher.group(1);
                 latestVersion = version;
-                updateAvailable = compareVersions(version, INSTALLED_VERSION) > 0;
+                String installed = installedVersion();
+                updateAvailable = compareVersions(version, installed) > 0;
                 status = updateAvailable ? "Resource pack update available: " + version
-                        : "Resource pack is up to date (" + INSTALLED_VERSION + ")";
+                        : "Resource pack is up to date (" + installed + ")";
                 action = updateAvailable ? "Download pack update" : "Check pack again";
             } catch (Exception e) {
                 status = "Pack check failed: " + message(e);
@@ -95,6 +96,7 @@ public final class ResourcePackUpdater {
                 staging = null;
                 deleteTree(backup);
                 backup = null;
+                Files.writeString(target.resolve(".vanillatouch-version"), latestVersion);
                 status = "Vanilla Touch " + latestVersion + " installed. Press F3+T to reload resources.";
                 action = "Check pack again";
                 updateAvailable = false;
@@ -113,6 +115,12 @@ public final class ResourcePackUpdater {
                 RUNNING.set(false);
             }
         });
+    }
+
+    private static String installedVersion() throws IOException {
+        Path marker = FabricLoader.getInstance().getGameDir().resolve("resourcepacks")
+                .resolve(PACK_FOLDER).resolve(".vanillatouch-version");
+        return Files.isRegularFile(marker) ? Files.readString(marker).trim() : "1.0.0";
     }
 
     private static String requestText(URI uri) throws Exception {
