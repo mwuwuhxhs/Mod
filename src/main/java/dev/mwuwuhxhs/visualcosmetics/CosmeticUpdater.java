@@ -26,7 +26,7 @@ public final class CosmeticUpdater {
     private static final URI RELEASE_INFO = URI.create(
             "https://github.com/mwuwuhxhs/Mod/releases/latest/download/latest.json");
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
-    private static volatile String status = "Нажмите «Проверить обновления»";
+    private static volatile String status = "Нажмите кнопку ниже для проверки";
     private static volatile String action = "Проверить обновления";
     private static volatile String latestVersion = "";
     private static volatile boolean updateAvailable;
@@ -37,7 +37,10 @@ public final class CosmeticUpdater {
     public static String actionLabel() { return action; }
 
     public static void checkForUpdates() {
-        if (!RUNNING.compareAndSet(false, true)) return;
+        if (!RUNNING.compareAndSet(false, true)) {
+            status = "Проверка уже выполняется...";
+            return;
+        }
         action = "Проверка...";
         status = "Подключаюсь к GitHub и проверяю версию...";
         CompletableFuture.runAsync(() -> {
@@ -59,10 +62,10 @@ public final class CosmeticUpdater {
                 status = updateAvailable
                         ? "Доступна версия " + latestVersion + " (установлена " + installed + ")"
                         : "Установлена последняя версия: " + installed;
-                action = updateAvailable ? "Установить обновление" : "Проверить снова";
+                action = updateAvailable ? "Установить обновление" : "Проверить ещё раз";
             } catch (Exception e) {
                 status = "Ошибка проверки: " + message(e);
-                action = "Повторить";
+                action = "Повторить проверку";
             } finally {
                 RUNNING.set(false);
             }
@@ -91,7 +94,10 @@ public final class CosmeticUpdater {
             checkForUpdates();
             return;
         }
-        if (!RUNNING.compareAndSet(false, true)) return;
+        if (!RUNNING.compareAndSet(false, true)) {
+            status = "Загрузка уже выполняется...";
+            return;
+        }
         action = "Загрузка...";
         status = "Скачиваю версию " + latestVersion + "...";
         CompletableFuture.runAsync(() -> {
@@ -118,10 +124,10 @@ public final class CosmeticUpdater {
                 temporary = null;
                 updateAvailable = false;
                 status = "Версия " + latestVersion + " загружена. Перезапустите Minecraft.";
-                action = "Check again";
+                action = "Проверить ещё раз";
             } catch (Exception e) {
                 status = "Ошибка загрузки: " + message(e);
-                action = "Retry check";
+                action = "Повторить проверку";
             } finally {
                 if (temporary != null) try { Files.deleteIfExists(temporary); } catch (IOException ignored) {}
                 RUNNING.set(false);
