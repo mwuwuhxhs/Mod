@@ -27,6 +27,8 @@ final class CosmeticStore {
                     CosmeticSelection.Wings.class, CosmeticSelection.Wings.NONE);
             CosmeticSelection.headwear = enumValue(properties.getProperty("headwear"),
                     CosmeticSelection.Headwear.class, CosmeticSelection.Headwear.NONE);
+            CosmeticSelection.mask = enumValue(properties.getProperty("mask"),
+                    CosmeticSelection.Mask.class, CosmeticSelection.Mask.NONE);
             CosmeticSelection.jumpCircle = Boolean.parseBoolean(properties.getProperty("jumpCircle", "true"));
             CosmeticSelection.aura = Boolean.parseBoolean(properties.getProperty("aura", "false"));
         } catch (IOException exception) {
@@ -39,6 +41,7 @@ final class CosmeticStore {
         properties.setProperty("cape", CosmeticSelection.cape.name());
         properties.setProperty("wings", CosmeticSelection.wings.name());
         properties.setProperty("headwear", CosmeticSelection.headwear.name());
+        properties.setProperty("mask", CosmeticSelection.mask.name());
         properties.setProperty("jumpCircle", Boolean.toString(CosmeticSelection.jumpCircle));
         properties.setProperty("aura", Boolean.toString(CosmeticSelection.aura));
         try {
