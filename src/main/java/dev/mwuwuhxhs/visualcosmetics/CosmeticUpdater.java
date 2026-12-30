@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 
 public final class CosmeticUpdater {
     private static final URI RELEASE_INFO = URI.create(
-            "https://github.com/mwuwuhxhs/Mod/releases/download/latest/latest.json");
+            "https://github.com/mwuwuhxhs/Mod/releases/latest/download/latest.json");
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
     private static volatile String status = "Press to check for updates";
     private static volatile String action = "Check for updates";
@@ -76,7 +76,7 @@ public final class CosmeticUpdater {
 
                 temporary = Files.createTempFile(installedJar.getParent(), "visualcosmetics-", ".download");
                 HttpRequest request = HttpRequest.newBuilder(URI.create(
-                        "https://github.com/mwuwuhxhs/Mod/releases/download/latest/visualcosmetics.jar"))
+                        "https://github.com/mwuwuhxhs/Mod/releases/latest/download/visualcosmetics.jar"))
                         .timeout(Duration.ofMinutes(2)).header("User-Agent", "VisualCosmetics-Updater").GET().build();
                 HttpResponse<Path> response = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20))
                         .followRedirects(HttpClient.Redirect.NORMAL).build()
