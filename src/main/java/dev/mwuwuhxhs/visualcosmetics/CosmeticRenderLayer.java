@@ -86,7 +86,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
         cape.addOrReplaceChild("cloth", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-5, 1, 3.2F, 10, 16, 1), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-5, 0, 2.2F, 10, 16, 1), PartPose.ZERO);
 
         // Chinese straw hat: a broad rounded disc brim with a low, gently stepped raised centre.
         PartDefinition hat = root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
@@ -116,15 +116,16 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         crown.addOrReplaceChild("crown_rim", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-5, -9, -5, 10, 2, 10), PartPose.ZERO);
         crown.addOrReplaceChild("crown_body", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -12, -4, 8, 3, 8), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-4, -11, -4, 8, 2, 8), PartPose.ZERO);
+        // Four separated, taller corner merlons make the start of each raised point obvious.
         crown.addOrReplaceChild("front_tip", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-1, -14, -4, 2, 2, 2), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-4, -14, -4, 2, 3, 2), PartPose.ZERO);
+        crown.addOrReplaceChild("front_right_tip", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(2, -14, -4, 2, 3, 2), PartPose.ZERO);
+        crown.addOrReplaceChild("back_left_tip", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4, -14, 2, 2, 3, 2), PartPose.ZERO);
         crown.addOrReplaceChild("back_tip", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-1, -14, 2, 2, 2, 2), PartPose.ZERO);
-        crown.addOrReplaceChild("left_tip", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -14, -1, 2, 2, 2), PartPose.ZERO);
-        crown.addOrReplaceChild("right_tip", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(2, -14, -1, 2, 2, 2), PartPose.ZERO);
+                .texOffs(0, 0).addBox(2, -14, 2, 2, 3, 2), PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 64, 64);
     }
