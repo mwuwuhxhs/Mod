@@ -60,15 +60,15 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
 
         PartDefinition wings = root.addOrReplaceChild("wings", CubeListBuilder.create(), PartPose.ZERO);
         wings.addOrReplaceChild("left_wing", CubeListBuilder.create()
-                .texOffs(24, 0).addBox(0, -2, 0, 8, 11, 1),
+                .texOffs(36, 0).addBox(0, -2, 0, 8, 11, 1),
                 PartPose.offset(3, -4, 2));
         wings.addOrReplaceChild("right_wing", CubeListBuilder.create()
-                .texOffs(24, 0).addBox(-8, -2, 0, 8, 11, 1),
+                .texOffs(36, 0).addBox(-8, -2, 0, 8, 11, 1),
                 PartPose.offset(-3, -4, 2));
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
         cape.addOrReplaceChild("cloth", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-5, -5, 3.2F, 10, 16, 1),
+                .texOffs(12, 0).addBox(-5, -5, 3.2F, 10, 16, 1),
                 PartPose.ZERO);
 
         PartDefinition hat = root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
