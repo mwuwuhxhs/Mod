@@ -120,7 +120,7 @@ public final class ResourcePackUpdater {
     private static String installedVersion() throws IOException {
         Path marker = FabricLoader.getInstance().getGameDir().resolve("resourcepacks")
                 .resolve(PACK_FOLDER).resolve(".vanillatouch-version");
-        return Files.isRegularFile(marker) ? Files.readString(marker).trim() : "1.0.0";
+        return Files.isRegularFile(marker) ? Files.readString(marker).trim() : "0.0.0";
     }
 
     private static String requestText(URI uri) throws Exception {
