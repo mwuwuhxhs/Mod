@@ -30,6 +30,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
     private final CosmeticModel wingsModel;
     private final CosmeticModel capeModel;
     private final CosmeticModel headwearModel;
+    private final CosmeticModel maskModel;
     private final CosmeticModel auraModel;
 
     public static void register() {
@@ -44,6 +45,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
                         modelSet.bakeLayer(MODEL_LAYER),
                         modelSet.bakeLayer(MODEL_LAYER),
                         modelSet.bakeLayer(MODEL_LAYER),
+                        modelSet.bakeLayer(MODEL_LAYER),
                         modelSet.bakeLayer(MODEL_LAYER)));
             }
         });
@@ -51,11 +53,12 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
 
     private CosmeticRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent,
                                 ModelPart wingsRoot, ModelPart capeRoot, ModelPart headwearRoot,
-                                ModelPart auraRoot) {
+                                ModelPart maskRoot, ModelPart auraRoot) {
         super(parent);
         wingsModel = new CosmeticModel(wingsRoot, Part.WINGS);
         capeModel = new CosmeticModel(capeRoot, Part.CAPE);
         headwearModel = new CosmeticModel(headwearRoot, Part.HEADWEAR);
+        maskModel = new CosmeticModel(maskRoot, Part.MASK);
         auraModel = new CosmeticModel(auraRoot, Part.AURA);
     }
 
@@ -104,6 +107,20 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
                 .texOffs(0, 0).addBox(-2, -12.0F, -2, 4, 1, 4), PartPose.ZERO);
 
         // Classic solid royal crown: a broad crown body with four short corner tips, no central plunger spike.
+        PartDefinition horns = root.addOrReplaceChild("horns", CubeListBuilder.create(), PartPose.ZERO);
+        horns.addOrReplaceChild("left_horn_base", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, -4.0F, -1.2F, 3, 4, 2.4F), PartPose.offsetAndRotation(3.2F, -8.0F, 0.0F, 0.0F, 0.0F, 0.30F));
+        horns.addOrReplaceChild("left_horn_mid", CubeListBuilder.create().texOffs(0, 0).addBox(-1.1F, -3.2F, -1.0F, 2.2F, 3.2F, 2), PartPose.offsetAndRotation(3.9F, -11.2F, 0.0F, 0.0F, 0.0F, 0.62F));
+        horns.addOrReplaceChild("left_horn_tip", CubeListBuilder.create().texOffs(0, 0).addBox(-0.65F, -2.6F, -0.7F, 1.3F, 2.6F, 1.4F), PartPose.offsetAndRotation(5.5F, -13.6F, 0.0F, 0.0F, 0.0F, 0.92F));
+        horns.addOrReplaceChild("right_horn_base", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, -4.0F, -1.2F, 3, 4, 2.4F), PartPose.offsetAndRotation(-3.2F, -8.0F, 0.0F, 0.0F, 0.0F, -0.30F));
+        horns.addOrReplaceChild("right_horn_mid", CubeListBuilder.create().texOffs(0, 0).addBox(-1.1F, -3.2F, -1.0F, 2.2F, 3.2F, 2), PartPose.offsetAndRotation(-3.9F, -11.2F, 0.0F, 0.0F, 0.0F, -0.62F));
+        horns.addOrReplaceChild("right_horn_tip", CubeListBuilder.create().texOffs(0, 0).addBox(-0.65F, -2.6F, -0.7F, 1.3F, 2.6F, 1.4F), PartPose.offsetAndRotation(-5.5F, -13.6F, 0.0F, 0.0F, 0.0F, -0.92F));
+
+        PartDefinition mask = root.addOrReplaceChild("mask", CubeListBuilder.create(), PartPose.ZERO);
+        mask.addOrReplaceChild("face_plate", CubeListBuilder.create().texOffs(0, 0).addBox(-4.2F, -3.1F, -4.85F, 8.4F, 4.2F, 1.1F), PartPose.ZERO);
+        mask.addOrReplaceChild("nose_bridge", CubeListBuilder.create().texOffs(0, 0).addBox(-1.1F, -4.1F, -4.45F, 2.2F, 2.0F, 1.0F), PartPose.ZERO);
+        mask.addOrReplaceChild("left_strap", CubeListBuilder.create().texOffs(0, 0).addBox(-5.0F, -2.8F, -3.8F, 1.2F, 1.2F, 1.0F), PartPose.ZERO);
+        mask.addOrReplaceChild("right_strap", CubeListBuilder.create().texOffs(0, 0).addBox(3.8F, -2.8F, -3.8F, 1.2F, 1.2F, 1.0F), PartPose.ZERO);
+
         PartDefinition crown = root.addOrReplaceChild("crown", CubeListBuilder.create(), PartPose.ZERO);
         crown.addOrReplaceChild("crown_rim", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-5, -9, -5, 10, 2, 10), PartPose.ZERO);
@@ -187,12 +204,26 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             getParentModel().head.translateAndRotate(poseStack);
             int tint = CosmeticSelection.headwear == CosmeticSelection.Headwear.STRAW_HAT
                     ? 0xFFD8B56A : 0xFFE7B52F;
+            if (CosmeticSelection.headwear == CosmeticSelection.Headwear.DEVIL_HORNS) tint = 0xFF8F2028;
             renderColoredCutoutModel(headwearModel, TEXTURE, poseStack, collector, light, state, tint, 0);
+            poseStack.popPose();
+        }
+
+        if (CosmeticSelection.mask != CosmeticSelection.Mask.NONE) {
+            poseStack.pushPose();
+            getParentModel().head.translateAndRotate(poseStack);
+            int maskTint = switch (CosmeticSelection.mask) {
+                case BLACK -> 0xFF20232B;
+                case WHITE -> 0xFFE8E8E8;
+                case RED -> 0xFF9E2635;
+                case NONE -> 0xFFFFFFFF;
+            };
+            renderColoredCutoutModel(maskModel, TEXTURE, poseStack, collector, light, state, maskTint, 0);
             poseStack.popPose();
         }
     }
 
-    private enum Part { WINGS, CAPE, HEADWEAR, AURA }
+    private enum Part { WINGS, CAPE, HEADWEAR, MASK, AURA }
 
     private static final class CosmeticModel extends net.minecraft.client.model.Model<AvatarRenderState> {
         private final Part part;
@@ -200,6 +231,8 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         private final ModelPart cape;
         private final ModelPart hat;
         private final ModelPart crown;
+        private final ModelPart horns;
+        private final ModelPart mask;
         private final ModelPart aura;
         private final ModelPart[] auraSegments;
 
@@ -210,6 +243,8 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             cape = root.getChild("cape");
             hat = root.getChild("hat");
             crown = root.getChild("crown");
+            horns = root.getChild("horns");
+            mask = root.getChild("mask");
             aura = root.getChild("aura");
             auraSegments = new ModelPart[160];
             for (int i = 0; i < auraSegments.length; i++) {
@@ -226,6 +261,9 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
                     && CosmeticSelection.headwear == CosmeticSelection.Headwear.STRAW_HAT;
             crown.visible = part == Part.HEADWEAR
                     && CosmeticSelection.headwear == CosmeticSelection.Headwear.ROYAL_CROWN;
+            horns.visible = part == Part.HEADWEAR
+                    && CosmeticSelection.headwear == CosmeticSelection.Headwear.DEVIL_HORNS;
+            mask.visible = part == Part.MASK && CosmeticSelection.mask != CosmeticSelection.Mask.NONE;
             aura.visible = part == Part.AURA && CosmeticSelection.aura;
 
             if (part == Part.AURA) {
