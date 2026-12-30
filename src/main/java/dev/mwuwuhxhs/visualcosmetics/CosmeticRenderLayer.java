@@ -58,58 +58,12 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Layered, feathered angel wings. The two roots are mirrored around the player's back.
+        // Volumetric fan-shaped angel wings with separate layered feathers.
         PartDefinition wings = root.addOrReplaceChild("wings", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition left = wings.addOrReplaceChild("left_wing", CubeListBuilder.create(), PartPose.offset(2, -1, 2));
-        // Inner shoulder plumage and broad upper wing.
-        left.addOrReplaceChild("left_shoulder", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(0, -3, 0, 4, 8, 2), PartPose.ZERO);
-        left.addOrReplaceChild("left_upper_primary", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(2, -7, 0, 5, 9, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_outer_primary", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(5, -5, 0.2F, 5, 9, 1), PartPose.ZERO);
-        // Long flight feathers form the lower fan.
-        left.addOrReplaceChild("left_flight_1", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(7, 0, 0.4F, 3, 9, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_flight_2", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(5, 3, 0.6F, 3, 9, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_flight_3", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(3, 5, 0.8F, 3, 8, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_flight_4", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(1, 6, 1.0F, 3, 7, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_flight_5", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-1, 5, 1.2F, 3, 7, 1), PartPose.ZERO);
-        // Short overlapping cover feathers soften the transition from the back to the fan.
-        left.addOrReplaceChild("left_cover_1", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(1, 0, -0.2F, 4, 5, 2), PartPose.ZERO);
-        left.addOrReplaceChild("left_cover_2", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(3, 2, -0.1F, 4, 5, 2), PartPose.ZERO);
-        left.addOrReplaceChild("left_cover_3", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(5, 1, 0.0F, 4, 5, 2), PartPose.ZERO);
-
+        addWingGeometry(left, 1.0F);
         PartDefinition right = wings.addOrReplaceChild("right_wing", CubeListBuilder.create(), PartPose.offset(-2, -1, 2));
-        right.addOrReplaceChild("right_shoulder", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -3, 0, 4, 8, 2), PartPose.ZERO);
-        right.addOrReplaceChild("right_upper_primary", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-7, -7, 0, 5, 9, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_outer_primary", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-10, -5, 0.2F, 5, 9, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_flight_1", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-10, 0, 0.4F, 3, 9, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_flight_2", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-8, 3, 0.6F, 3, 9, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_flight_3", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-6, 5, 0.8F, 3, 8, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_flight_4", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, 6, 1.0F, 3, 7, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_flight_5", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-2, 5, 1.2F, 3, 7, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_cover_1", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-5, 0, -0.2F, 4, 5, 2), PartPose.ZERO);
-        right.addOrReplaceChild("right_cover_2", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-7, 2, -0.1F, 4, 5, 2), PartPose.ZERO);
-        right.addOrReplaceChild("right_cover_3", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-9, 1, 0.0F, 4, 5, 2), PartPose.ZERO);
+        addWingGeometry(right, -1.0F);
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
         cape.addOrReplaceChild("cloth", CubeListBuilder.create()
@@ -155,6 +109,34 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
                 .texOffs(0, 0).addBox(2, -14, 2, 2, 3, 2), PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    private static void addWingGeometry(PartDefinition wing, float side) {
+        wing.addOrReplaceChild("shoulder", CubeListBuilder.create().texOffs(0, 0)
+                .addBox(-1.6F, -2.0F, -1.4F, 3.2F, 6.5F, 2.8F),
+                PartPose.offset(side, 1.0F, 0.0F));
+        addWingFeather(wing, "upper_arm", side, 2.0F, 1.5F, 0.0F, 3.4F, 8.5F, 2.4F, 0.0F, 0.0F, 0.52F);
+        addWingFeather(wing, "primary_outer", side, 7.3F, 3.8F, 0.9F, 2.6F, 13.0F, 1.5F, 0.10F, -side * 0.10F, 1.05F);
+        addWingFeather(wing, "primary_mid", side, 5.7F, 3.0F, 0.4F, 2.8F, 12.0F, 1.7F, 0.06F, -side * 0.05F, 0.78F);
+        addWingFeather(wing, "primary_inner", side, 4.0F, 2.2F, 0.1F, 3.0F, 10.5F, 1.9F, 0.02F, 0.0F, 0.52F);
+        addWingFeather(wing, "primary_lower", side, 7.0F, 4.2F, 1.1F, 2.5F, 10.5F, 1.5F, 0.18F, side * 0.08F, 0.48F);
+        addWingFeather(wing, "secondary_outer", side, 5.2F, 1.5F, -0.9F, 3.0F, 8.5F, 2.0F, -0.10F, side * 0.08F, 0.34F);
+        addWingFeather(wing, "secondary_mid", side, 3.4F, 0.7F, -1.1F, 3.2F, 7.8F, 2.1F, -0.12F, 0.0F, 0.18F);
+        addWingFeather(wing, "secondary_inner", side, 1.8F, 0.2F, -0.8F, 3.4F, 6.8F, 2.2F, -0.08F, 0.0F, 0.04F);
+        addWingFeather(wing, "covert_outer", side, 5.7F, 0.2F, -1.7F, 3.0F, 5.6F, 1.7F, -0.06F, -side * 0.04F, 0.62F);
+        addWingFeather(wing, "covert_mid", side, 3.8F, -0.4F, -1.8F, 3.2F, 5.4F, 1.8F, -0.04F, 0.0F, 0.36F);
+        addWingFeather(wing, "covert_inner", side, 1.8F, -0.8F, -1.6F, 3.3F, 4.8F, 1.9F, 0.0F, 0.0F, 0.12F);
+        addWingFeather(wing, "underfeather_outer", side, 6.5F, 4.0F, 2.0F, 2.4F, 8.8F, 1.4F, 0.20F, -side * 0.08F, 0.92F);
+        addWingFeather(wing, "underfeather_inner", side, 3.6F, 2.0F, 1.8F, 2.8F, 7.0F, 1.5F, 0.10F, 0.0F, 0.42F);
+    }
+
+    private static void addWingFeather(PartDefinition wing, String name, float side,
+                                       float x, float y, float z, float width, float length,
+                                       float depth, float xRot, float yRot, float zRot) {
+        CubeListBuilder feather = CubeListBuilder.create().texOffs(0, 0)
+                .addBox(-width * 0.5F, -length, -depth * 0.5F, width, length, depth);
+        wing.addOrReplaceChild(name, feather, PartPose.offsetAndRotation(
+                side * x, y, z, xRot, side * yRot, side * zRot));
     }
 
     @Override
