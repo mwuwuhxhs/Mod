@@ -58,31 +58,58 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Restore the feather-shaped wings from version 1.0.4.
+        // Layered, feathered angel wings. The two roots are mirrored around the player's back.
         PartDefinition wings = root.addOrReplaceChild("wings", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition left = wings.addOrReplaceChild("left_wing", CubeListBuilder.create(), PartPose.offset(2, -1, 2));
-        left.addOrReplaceChild("left_inner", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(0, -2, 0, 4, 7, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_outer_top", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(3, -3, 0, 4, 5, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_feather_a", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(4, 1, 0, 4, 6, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_feather_b", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(2, 4, 0, 4, 5, 1), PartPose.ZERO);
-        left.addOrReplaceChild("left_feather_c", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(0, 5, 0, 3, 4, 1), PartPose.ZERO);
+        // Inner shoulder plumage and broad upper wing.
+        left.addOrReplaceChild("left_shoulder", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(0, -3, 0, 4, 8, 2), PartPose.ZERO);
+        left.addOrReplaceChild("left_upper_primary", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(2, -7, 0, 5, 9, 1), PartPose.ZERO);
+        left.addOrReplaceChild("left_outer_primary", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(5, -5, 0.2F, 5, 9, 1), PartPose.ZERO);
+        // Long flight feathers form the lower fan.
+        left.addOrReplaceChild("left_flight_1", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(7, 0, 0.4F, 3, 9, 1), PartPose.ZERO);
+        left.addOrReplaceChild("left_flight_2", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(5, 3, 0.6F, 3, 9, 1), PartPose.ZERO);
+        left.addOrReplaceChild("left_flight_3", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(3, 5, 0.8F, 3, 8, 1), PartPose.ZERO);
+        left.addOrReplaceChild("left_flight_4", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(1, 6, 1.0F, 3, 7, 1), PartPose.ZERO);
+        left.addOrReplaceChild("left_flight_5", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-1, 5, 1.2F, 3, 7, 1), PartPose.ZERO);
+        // Short overlapping cover feathers soften the transition from the back to the fan.
+        left.addOrReplaceChild("left_cover_1", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(1, 0, -0.2F, 4, 5, 2), PartPose.ZERO);
+        left.addOrReplaceChild("left_cover_2", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(3, 2, -0.1F, 4, 5, 2), PartPose.ZERO);
+        left.addOrReplaceChild("left_cover_3", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(5, 1, 0.0F, 4, 5, 2), PartPose.ZERO);
 
         PartDefinition right = wings.addOrReplaceChild("right_wing", CubeListBuilder.create(), PartPose.offset(-2, -1, 2));
-        right.addOrReplaceChild("right_inner", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -2, 0, 4, 7, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_outer_top", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-7, -3, 0, 4, 5, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_feather_a", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-8, 1, 0, 4, 6, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_feather_b", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-6, 4, 0, 4, 5, 1), PartPose.ZERO);
-        right.addOrReplaceChild("right_feather_c", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-3, 5, 0, 3, 4, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_shoulder", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4, -3, 0, 4, 8, 2), PartPose.ZERO);
+        right.addOrReplaceChild("right_upper_primary", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-7, -7, 0, 5, 9, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_outer_primary", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-10, -5, 0.2F, 5, 9, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_flight_1", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-10, 0, 0.4F, 3, 9, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_flight_2", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-8, 3, 0.6F, 3, 9, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_flight_3", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-6, 5, 0.8F, 3, 8, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_flight_4", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4, 6, 1.0F, 3, 7, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_flight_5", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-2, 5, 1.2F, 3, 7, 1), PartPose.ZERO);
+        right.addOrReplaceChild("right_cover_1", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-5, 0, -0.2F, 4, 5, 2), PartPose.ZERO);
+        right.addOrReplaceChild("right_cover_2", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-7, 2, -0.1F, 4, 5, 2), PartPose.ZERO);
+        right.addOrReplaceChild("right_cover_3", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-9, 1, 0.0F, 4, 5, 2), PartPose.ZERO);
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
         cape.addOrReplaceChild("cloth", CubeListBuilder.create()
@@ -191,9 +218,15 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             crown.visible = part == Part.HEADWEAR
                     && CosmeticSelection.headwear == CosmeticSelection.Headwear.ROYAL_CROWN;
 
-            float flap = (float) Math.sin(state.ageInTicks * 0.075F) * 0.035F;
-            wings.getChild("left_wing").zRot = -0.035F - flap;
-            wings.getChild("right_wing").zRot = 0.035F + flap;
+            // Gentle idle movement; the mirrored roots move in opposite directions.
+            float flap = (float) Math.sin(state.ageInTicks * 0.11F) * 0.11F;
+            float drift = (float) Math.sin(state.ageInTicks * 0.055F) * 0.025F;
+            ModelPart leftWing = wings.getChild("left_wing");
+            ModelPart rightWing = wings.getChild("right_wing");
+            leftWing.zRot = -0.10F - flap;
+            rightWing.zRot = 0.10F + flap;
+            leftWing.xRot = drift;
+            rightWing.xRot = drift;
             cape.xRot = 0.08F + (float) Math.sin(state.ageInTicks * 0.045F) * 0.025F;
         }
     }
