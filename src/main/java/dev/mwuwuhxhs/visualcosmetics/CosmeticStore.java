@@ -28,6 +28,7 @@ final class CosmeticStore {
             CosmeticSelection.headwear = enumValue(properties.getProperty("headwear"),
                     CosmeticSelection.Headwear.class, CosmeticSelection.Headwear.NONE);
             CosmeticSelection.jumpCircle = Boolean.parseBoolean(properties.getProperty("jumpCircle", "true"));
+            CosmeticSelection.aura = Boolean.parseBoolean(properties.getProperty("aura", "false"));
         } catch (IOException exception) {
             System.err.println("[Visual Cosmetics] Could not load cosmetics: " + exception.getMessage());
         }
@@ -39,6 +40,7 @@ final class CosmeticStore {
         properties.setProperty("wings", CosmeticSelection.wings.name());
         properties.setProperty("headwear", CosmeticSelection.headwear.name());
         properties.setProperty("jumpCircle", Boolean.toString(CosmeticSelection.jumpCircle));
+        properties.setProperty("aura", Boolean.toString(CosmeticSelection.aura));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream output = Files.newOutputStream(FILE)) {
