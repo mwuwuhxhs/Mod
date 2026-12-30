@@ -70,9 +70,9 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         addWingGeometry(right, -1.0F);
 
         PartDefinition aura = root.addOrReplaceChild("aura", CubeListBuilder.create(), PartPose.ZERO);
-        for (int i = 0; i < 96; i++) {
+        for (int i = 0; i < 160; i++) {
             aura.addOrReplaceChild("ribbon_" + i, CubeListBuilder.create().texOffs(0, 0)
-                    .addBox(-1.1F, -0.32F, -0.12F, 2.2F, 0.64F, 0.24F), PartPose.ZERO);
+                    .addBox(-0.9F, -0.34F, -0.12F, 1.8F, 0.68F, 0.24F), PartPose.ZERO);
         }
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
@@ -207,7 +207,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             hat = root.getChild("hat");
             crown = root.getChild("crown");
             aura = root.getChild("aura");
-            auraSegments = new ModelPart[96];
+            auraSegments = new ModelPart[160];
             for (int i = 0; i < auraSegments.length; i++) {
                 auraSegments[i] = aura.getChild("ribbon_" + i);
             }
@@ -227,17 +227,27 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             if (part == Part.AURA) {
                 // Closely overlapping segments form one continuous-looking floating helical ribbon.
                 double rotation = state.ageInTicks * 0.105;
+                double turns = Math.PI * 2.0 * 1.55;
+                double verticalSpan = 26.0;
+                double radius = 17.0;
+                double totalAngle = turns;
+                double horizontalStep = radius * totalAngle / (auraSegments.length - 1);
+                double verticalStep = verticalSpan / (auraSegments.length - 1);
                 for (int i = 0; i < auraSegments.length; i++) {
                     double progress = i / (double) (auraSegments.length - 1);
-                    double angle = progress * Math.PI * 2.0 * 1.55 + rotation;
-                    float radius = 17.0F;
+                    double angle = progress * turns + rotation;
+                    double tangentX = -Math.sin(angle) * radius * totalAngle;
+                    double tangentY = -verticalSpan;
+                    double tangentZ = Math.cos(angle) * radius * totalAngle;
+                    float horizontalLength = (float) Math.sqrt(tangentX * tangentX + tangentZ * tangentZ);
                     ModelPart segment = auraSegments[i];
-                    segment.setPos((float) Math.cos(angle) * radius,
-                            19.0F - (float) progress * 26.0F,
-                            (float) Math.sin(angle) * radius);
-                    // Segment's long axis follows the helical tangent.
-                    segment.yRot = (float) angle + (float) (Math.PI * 0.5);
-                    segment.xRot = -0.34F;
+                    segment.setPos((float) Math.cos(angle) * (float) radius,
+                            19.0F - (float) progress * (float) verticalSpan,
+                            (float) Math.sin(angle) * (float) radius);
+                    // The segment's long X axis is aligned to the true 3D tangent,
+                    // so adjacent pieces overlap along the curve instead of forming beads.
+                    segment.yRot = (float) Math.atan2(-tangentZ, tangentX);
+                    segment.zRot = (float) Math.atan2(tangentY, horizontalLength);
                 }
             }
 
