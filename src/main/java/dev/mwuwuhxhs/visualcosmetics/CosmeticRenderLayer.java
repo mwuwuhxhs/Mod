@@ -70,9 +70,9 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         addWingGeometry(right, -1.0F);
 
         PartDefinition aura = root.addOrReplaceChild("aura", CubeListBuilder.create(), PartPose.ZERO);
-        for (int i = 0; i < 64; i++) {
+        for (int i = 0; i < 96; i++) {
             aura.addOrReplaceChild("ribbon_" + i, CubeListBuilder.create().texOffs(0, 0)
-                    .addBox(-0.8F, -0.32F, -0.12F, 1.6F, 0.64F, 0.24F), PartPose.ZERO);
+                    .addBox(-1.1F, -0.32F, -0.12F, 2.2F, 0.64F, 0.24F), PartPose.ZERO);
         }
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
@@ -207,7 +207,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             hat = root.getChild("hat");
             crown = root.getChild("crown");
             aura = root.getChild("aura");
-            auraSegments = new ModelPart[64];
+            auraSegments = new ModelPart[96];
             for (int i = 0; i < auraSegments.length; i++) {
                 auraSegments[i] = aura.getChild("ribbon_" + i);
             }
@@ -225,8 +225,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             aura.visible = part == Part.AURA && CosmeticSelection.aura;
 
             if (part == Part.AURA) {
-                // One broad helical ribbon wraps the torso, rises from the waist to above the shoulders,
-                // and visibly rotates around the player instead of hovering over the head.
+                // Closely overlapping segments form one continuous-looking floating helical ribbon.
                 double rotation = state.ageInTicks * 0.105;
                 for (int i = 0; i < auraSegments.length; i++) {
                     double progress = i / (double) (auraSegments.length - 1);
