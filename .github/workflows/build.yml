@@ -31,20 +31,22 @@ jobs:
           if-no-files-found: error
 
       - name: Prepare stable update asset
+        id: prepare-release
         run: |
           mkdir -p build/release
           JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' | head -n 1)
           test -n "$JAR"
           cp "$JAR" build/release/visualcosmetics.jar
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
           printf '{"version":"%s"}\n' "$VERSION" > build/release/latest.json
 
       - name: Publish latest update
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Latest Visual Cosmetics build
+          tag_name: v${{ steps.prepare-release.outputs.value }}
+          name: Visual Cosmetics v${{ steps.prepare-release.outputs.value }}
           body: Automatically generated latest build for Minecraft 26.1.2.
           files: |
             build/release/visualcosmetics.jar
