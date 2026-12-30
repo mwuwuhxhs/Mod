@@ -4,11 +4,16 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.particles.DustParticleOptions;
 
 public final class VisualCosmeticsClient implements ClientModInitializer {
+    private Button mainMenuUpdateButton;
     private boolean wasOnGround = true;
     private boolean jumpStarted = false;
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -25,7 +30,28 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
         CosmeticSelection.load();
         CosmeticRenderLayer.register();
 
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof TitleScreen) {
+                mainMenuUpdateButton = screen.addRenderableWidget(Button.builder(
+                        Component.literal(CosmeticUpdater.actionLabel()), button -> {
+                            if (CosmeticUpdater.actionLabel().equals("Download update")) {
+                                CosmeticUpdater.installLatest();
+                            } else {
+                                CosmeticUpdater.checkForUpdates();
+                            }
+                            button.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
+                        }).bounds(screen.width / 2 - 100, screen.height - 30, 200, 20).build());
+            } else {
+                mainMenuUpdateButton = null;
+            }
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.screen instanceof TitleScreen && mainMenuUpdateButton != null) {
+                mainMenuUpdateButton.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
+                mainMenuUpdateButton.active = !CosmeticUpdater.actionLabel().equals("Checking...")
+                        && !CosmeticUpdater.actionLabel().equals("Downloading...");
+            }
             while (OPEN_WARDROBE.consumeClick()) {
                 if (client.screen == null) client.setScreen(new WardrobeScreen());
             }
