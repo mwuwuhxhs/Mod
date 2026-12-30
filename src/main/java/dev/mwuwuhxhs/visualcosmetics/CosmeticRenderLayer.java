@@ -205,7 +205,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             // Cancel the avatar's facing rotation: the orbit follows the player's
             // world position, but does not inherit torso/body yaw.
             poseStack.mulPose(Axis.YP.rotationDegrees(-yRot));
-            renderColoredCutoutModel(auraModel, TEXTURE, poseStack, collector, light, state, 0xFF73E9FF, 0);
+            // A larger full-bright copy creates a visible halo around the ribbon;\n            // the sharper inner pass keeps the spiral itself crisp.\n            int auraTint = CosmeticSelection.auraColor.argb;\n            poseStack.pushPose();\n            poseStack.scale(1.24F, 1.08F, 1.24F);\n            renderColoredCutoutModel(auraModel, TEXTURE, poseStack, collector, 0x00F000F0, state, auraTint, 0);\n            poseStack.popPose();\n            renderColoredCutoutModel(auraModel, TEXTURE, poseStack, collector, 0x00F000F0, state, auraTint, 0);
             poseStack.popPose();
         }
 
