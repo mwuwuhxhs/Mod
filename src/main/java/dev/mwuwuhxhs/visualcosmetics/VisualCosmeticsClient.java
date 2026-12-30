@@ -14,6 +14,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 
 public final class VisualCosmeticsClient implements ClientModInitializer {
     private Button mainMenuUpdateButton;
+    private Button resourcePackUpdateButton;
     private boolean wasOnGround = true;
     private boolean jumpStarted = false;
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -40,9 +41,19 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                                 CosmeticUpdater.checkForUpdates();
                             }
                             button.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
-                        }).bounds(screen.width / 2 - 100, screen.height - 30, 200, 20).build());
+                        }).bounds(screen.width / 2 - 205, screen.height - 30, 200, 20).build());
+                resourcePackUpdateButton = screen.addRenderableWidget(Button.builder(
+                        Component.literal(ResourcePackUpdater.actionLabel()), button -> {
+                            if (ResourcePackUpdater.actionLabel().equals("Download pack update")) {
+                                ResourcePackUpdater.installLatest();
+                            } else {
+                                ResourcePackUpdater.checkForUpdates();
+                            }
+                            button.setMessage(Component.literal(ResourcePackUpdater.actionLabel()));
+                        }).bounds(screen.width / 2 + 5, screen.height - 30, 200, 20).build());
             } else {
                 mainMenuUpdateButton = null;
+                resourcePackUpdateButton = null;
             }
         });
 
@@ -51,6 +62,11 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                 mainMenuUpdateButton.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
                 mainMenuUpdateButton.active = !CosmeticUpdater.actionLabel().equals("Checking...")
                         && !CosmeticUpdater.actionLabel().equals("Downloading...");
+                if (resourcePackUpdateButton != null) {
+                    resourcePackUpdateButton.setMessage(Component.literal(ResourcePackUpdater.actionLabel()));
+                    resourcePackUpdateButton.active = !ResourcePackUpdater.actionLabel().equals("Checking pack...")
+                            && !ResourcePackUpdater.actionLabel().equals("Downloading pack...");
+                }
             }
             while (OPEN_WARDROBE.consumeClick()) {
                 if (client.screen == null) client.setScreen(new WardrobeScreen());
