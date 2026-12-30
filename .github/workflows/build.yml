@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -29,3 +29,20 @@ jobs:
           name: visualcosmetics-minecraft-26.1.2
           path: build/libs/*.jar
           if-no-files-found: error
+
+      - name: Prepare stable update asset
+        run: |
+          mkdir -p build/release
+          JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' | head -n 1)
+          test -n "$JAR"
+          cp "$JAR" build/release/visualcosmetics.jar
+
+      - name: Publish latest update
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Visual Cosmetics build
+          body: Automatically generated latest build for Minecraft 26.1.2.
+          files: build/release/visualcosmetics.jar
+          overwrite_files: true
+          make_latest: true
