@@ -136,7 +136,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             poseStack.pushPose();
             getParentModel().head.translateAndRotate(poseStack);
             int tint = CosmeticSelection.headwear == CosmeticSelection.Headwear.STRAW_HAT
-                    ? 0xFFFFFFFF : 0xFFFFFFFF;
+                    ? 0xFFD8B56A : 0xFFE7B52F;
             renderColoredCutoutModel(headwearModel, TEXTURE, poseStack, collector, light, state, tint, 0);
             poseStack.popPose();
         }
