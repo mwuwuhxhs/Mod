@@ -14,26 +14,56 @@ import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class CosmeticUpdater {
-    private static final URI LATEST_JAR = URI.create(
-            "https://github.com/mwuwuhxhs/Mod/releases/download/latest/visualcosmetics.jar");
+    private static final URI RELEASE_INFO = URI.create(
+            "https://github.com/mwuwuhxhs/Mod/releases/download/latest/latest.json");
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
-    private static volatile String status = "Ready to check for updates";
+    private static volatile String status = "Press to check for updates";
+    private static volatile String action = "Check for updates";
+    private static volatile String latestVersion = "";
+    private static volatile boolean updateAvailable;
 
     private CosmeticUpdater() {}
 
-    public static String status() {
-        return status;
+    public static String status() { return status; }
+    public static String actionLabel() { return action; }
+
+    public static void checkForUpdates() {
+        if (!RUNNING.compareAndSet(false, true)) return;
+        action = "Checking...";
+        status = "Checking GitHub for a newer version...";
+        CompletableFuture.runAsync(() -> {
+            try {
+                String json = requestText(RELEASE_INFO);
+                String version = jsonValue(json, "version");
+                if (version == null || version.isBlank()) throw new IOException("Version info is missing");
+                latestVersion = version;
+                String installed = installedVersion();
+                updateAvailable = compareVersions(version, installed) > 0;
+                status = updateAvailable
+                        ? "Update available: " + installed + " -> " + version
+                        : "Latest version installed: " + installed;
+                action = updateAvailable ? "Download update" : "Check again";
+            } catch (Exception e) {
+                status = "Version check failed: " + message(e);
+                action = "Retry check";
+            } finally {
+                RUNNING.set(false);
+            }
+        });
     }
 
     public static void installLatest() {
-        if (!RUNNING.compareAndSet(false, true)) {
-            status = "Update is already downloading...";
+        if (!updateAvailable) {
+            checkForUpdates();
             return;
         }
-
-        status = "Downloading latest version...";
+        if (!RUNNING.compareAndSet(false, true)) return;
+        action = "Downloading...";
+        status = "Downloading version " + latestVersion + "...";
         CompletableFuture.runAsync(() -> {
             Path temporary = null;
             try {
@@ -42,37 +72,69 @@ public final class CosmeticUpdater {
                 Path installedJar = container.getOrigin().getPaths().stream()
                         .filter(Files::isRegularFile)
                         .filter(path -> path.getFileName().toString().toLowerCase().endsWith(".jar"))
-                        .findFirst()
-                        .orElseThrow(() -> new IOException("Installed mod JAR was not found (development environment?)"));
+                        .findFirst().orElseThrow(() -> new IOException("Installed mod JAR not found"));
 
                 temporary = Files.createTempFile(installedJar.getParent(), "visualcosmetics-", ".download");
-                HttpRequest request = HttpRequest.newBuilder(LATEST_JAR)
-                        .timeout(Duration.ofMinutes(2))
-                        .header("User-Agent", "VisualCosmetics-Updater")
-                        .GET().build();
-                HttpResponse<Path> response = HttpClient.newBuilder()
-                        .connectTimeout(Duration.ofSeconds(20))
-                        .followRedirects(HttpClient.Redirect.NORMAL)
-                        .build()
+                HttpRequest request = HttpRequest.newBuilder(URI.create(
+                        "https://github.com/mwuwuhxhs/Mod/releases/download/latest/visualcosmetics.jar"))
+                        .timeout(Duration.ofMinutes(2)).header("User-Agent", "VisualCosmetics-Updater").GET().build();
+                HttpResponse<Path> response = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20))
+                        .followRedirects(HttpClient.Redirect.NORMAL).build()
                         .send(request, HttpResponse.BodyHandlers.ofFile(temporary));
-
-                if (response.statusCode() != 200 || Files.size(temporary) < 1024) {
-                    throw new IOException("GitHub did not return a valid mod JAR (HTTP " + response.statusCode() + ")");
-                }
-
-                // Replace the actual installed JAR so the next game launch uses the update.
+                if (response.statusCode() != 200 || Files.size(temporary) < 1024)
+                    throw new IOException("GitHub returned an invalid JAR (HTTP " + response.statusCode() + ")");
                 Files.move(temporary, installedJar, StandardCopyOption.REPLACE_EXISTING);
                 temporary = null;
-                status = "Update installed. Restart Minecraft to apply it.";
-            } catch (Exception exception) {
-                status = "Update failed: " + (exception.getMessage() == null
-                        ? exception.getClass().getSimpleName() : exception.getMessage());
+                updateAvailable = false;
+                status = "Version " + latestVersion + " installed. Restart Minecraft.";
+                action = "Check again";
+            } catch (Exception e) {
+                status = "Download failed: " + message(e);
+                action = "Retry check";
             } finally {
-                if (temporary != null) {
-                    try { Files.deleteIfExists(temporary); } catch (IOException ignored) {}
-                }
+                if (temporary != null) try { Files.deleteIfExists(temporary); } catch (IOException ignored) {}
                 RUNNING.set(false);
             }
         });
+    }
+
+    private static String installedVersion() throws IOException {
+        ModContainer mod = FabricLoader.getInstance().getModContainer("visualcosmetics")
+                .orElseThrow(() -> new IOException("Cannot read installed mod version"));
+        return mod.getMetadata().getVersion().getFriendlyString();
+    }
+
+    private static String requestText(URI uri) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(30))
+                .header("User-Agent", "VisualCosmetics-Updater").GET().build();
+        HttpResponse<String> response = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
+                .followRedirects(HttpClient.Redirect.NORMAL).build()
+                .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != 200) throw new IOException("GitHub HTTP " + response.statusCode());
+        return response.body();
+    }
+
+    private static String jsonValue(String json, String key) {
+        Matcher matcher = Pattern.compile("\\"" + Pattern.quote(key) + "\\"\\s*:\\s*\\"([^\\"]+)\\"").matcher(json);
+        return matcher.find() ? matcher.group(1) : null;
+    }
+
+    private static int compareVersions(String a, String b) {
+        String[] x = a.replaceFirst("^[vV]", "").split("[.+-]");
+        String[] y = b.replaceFirst("^[vV]", "").split("[.+-]");
+        for (int i = 0; i < Math.max(x.length, y.length); i++) {
+            int p = i < x.length ? numeric(x[i]) : 0;
+            int q = i < y.length ? numeric(y[i]) : 0;
+            if (p != q) return Integer.compare(p, q);
+        }
+        return 0;
+    }
+
+    private static int numeric(String value) {
+        try { return Integer.parseInt(value); } catch (NumberFormatException ignored) { return 0; }
+    }
+
+    private static String message(Exception e) {
+        return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
     }
 }
