@@ -66,7 +66,12 @@ final class CosmeticStore {
         }
     }
 
-    private static int integerValue(String value, int fallback) {\n        try { return value == null ? fallback : Integer.parseInt(value); }\n        catch (NumberFormatException exception) { return fallback; }\n    }\n\n    private static <T extends Enum<T>> T enumValue(String value, Class<T> type, T fallback) {
+    private static int integerValue(String value, int fallback) {
+        try { return value == null ? fallback : Integer.parseInt(value); }
+        catch (NumberFormatException exception) { return fallback; }
+    }
+
+    private static <T extends Enum<T>> T enumValue(String value, Class<T> type, T fallback) {
         if (value == null) return fallback;
         try {
             return Enum.valueOf(type, value);
