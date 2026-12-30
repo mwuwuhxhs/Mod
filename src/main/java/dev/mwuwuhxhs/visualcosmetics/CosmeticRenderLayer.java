@@ -108,26 +108,26 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
 
         // Classic solid royal crown: a broad crown body with four short corner tips, no central plunger spike.
         PartDefinition horns = root.addOrReplaceChild("horns", CubeListBuilder.create(), PartPose.ZERO);
-        // Curved devil horns grow from the sides of the head, just above the ears,
-        // then sweep outward and curl upward toward their pointed tips.
+        // Long devil horns: they begin just above the ears, sweep outward almost horizontally,
+        // then make a pronounced smooth turn upward into near-vertical pointed tips.
         horns.addOrReplaceChild("left_horn_base", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-1.1F, -2.8F, -1.15F, 2.2F, 3.0F, 2.3F),
-                PartPose.offsetAndRotation(3.4F, -3.3F, 0.0F, 0.08F, 0.0F, 0.20F));
+                .addBox(0.0F, -1.15F, -1.15F, 4.6F, 2.3F, 2.3F),
+                PartPose.offsetAndRotation(3.1F, -4.1F, 0.0F, 0.0F, 0.0F, -0.04F));
         horns.addOrReplaceChild("left_horn_mid", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-0.9F, -3.0F, -0.95F, 1.8F, 3.2F, 1.9F),
-                PartPose.offsetAndRotation(4.0F, -5.7F, 0.0F, 0.0F, 0.0F, 0.48F));
+                .addBox(-0.15F, -0.95F, -0.95F, 4.0F, 1.9F, 1.9F),
+                PartPose.offsetAndRotation(7.5F, -4.3F, 0.0F, 0.0F, 0.0F, -0.58F));
         horns.addOrReplaceChild("left_horn_tip", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-0.55F, -3.0F, -0.65F, 1.1F, 3.1F, 1.3F),
-                PartPose.offsetAndRotation(4.8F, -8.2F, 0.0F, 0.0F, 0.0F, 0.78F));
+                .addBox(-0.15F, -0.55F, -0.55F, 3.4F, 1.1F, 1.1F),
+                PartPose.offsetAndRotation(10.8F, -6.5F, 0.0F, 0.0F, 0.0F, -1.28F));
         horns.addOrReplaceChild("right_horn_base", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-1.1F, -2.8F, -1.15F, 2.2F, 3.0F, 2.3F),
-                PartPose.offsetAndRotation(-3.4F, -3.3F, 0.0F, -0.08F, 0.0F, -0.20F));
+                .addBox(-4.6F, -1.15F, -1.15F, 4.6F, 2.3F, 2.3F),
+                PartPose.offsetAndRotation(-3.1F, -4.1F, 0.0F, 0.0F, 0.0F, 0.04F));
         horns.addOrReplaceChild("right_horn_mid", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-0.9F, -3.0F, -0.95F, 1.8F, 3.2F, 1.9F),
-                PartPose.offsetAndRotation(-4.0F, -5.7F, 0.0F, 0.0F, 0.0F, -0.48F));
+                .addBox(-3.85F, -0.95F, -0.95F, 4.0F, 1.9F, 1.9F),
+                PartPose.offsetAndRotation(-7.5F, -4.3F, 0.0F, 0.0F, 0.0F, 0.58F));
         horns.addOrReplaceChild("right_horn_tip", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-0.55F, -3.0F, -0.65F, 1.1F, 3.1F, 1.3F),
-                PartPose.offsetAndRotation(-4.8F, -8.2F, 0.0F, 0.0F, 0.0F, -0.78F));
+                .addBox(-3.25F, -0.55F, -0.55F, 3.4F, 1.1F, 1.1F),
+                PartPose.offsetAndRotation(-10.8F, -6.5F, 0.0F, 0.0F, 0.0F, 1.28F));
 
         PartDefinition mask = root.addOrReplaceChild("mask", CubeListBuilder.create(), PartPose.ZERO);
         // Full-face mask: forehead, cheeks, nose and jaw are covered,
