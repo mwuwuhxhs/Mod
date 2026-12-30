@@ -126,7 +126,7 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
         var level = client.level;
         if (level == null) return;
 
-        DustParticleOptions dust = new DustParticleOptions(0xDCEBFF, 1.05F);
+        DustParticleOptions dust = new DustParticleOptions(CosmeticSelection.jumpCircleColor.argb & 0x00FFFFFF, 1.05F);
         int points = 80;
         for (int i = 0; i < points; i++) {
             double angle = (Math.PI * 2.0 * i) / points;
