@@ -6,8 +6,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.particles.DustParticleOptions;
 
 public final class VisualCosmeticsClient implements ClientModInitializer {
+    private boolean wasOnGround = true;
+    private boolean jumpStarted = false;
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("visualcosmetics", "main")
     );
@@ -27,6 +30,38 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                 if (client.screen == null) client.setScreen(new WardrobeScreen());
             }
 
+            var player = client.player;
+            if (player == null || client.level == null) {
+                wasOnGround = true;
+                jumpStarted = false;
+                return;
+            }
+
+            boolean onGround = player.onGround();
+            if (!onGround && wasOnGround && player.getDeltaMovement().y > 0.0) {
+                jumpStarted = true;
+            }
+            if (onGround && !wasOnGround && jumpStarted && CosmeticSelection.jumpCircle) {
+                spawnJumpCircle(client, player.getX(), player.getY() + 0.025, player.getZ());
+            }
+            if (onGround) jumpStarted = false;
+            wasOnGround = onGround;
         });
+    }
+
+    private static void spawnJumpCircle(net.minecraft.client.Minecraft client, double x, double y, double z) {
+        var level = client.level;
+        if (level == null) return;
+
+        DustParticleOptions dust = new DustParticleOptions(0xDCEBFF, 0.75F);
+        int points = 48;
+        for (int i = 0; i < points; i++) {
+            double angle = (Math.PI * 2.0 * i) / points;
+            double dx = Math.cos(angle);
+            double dz = Math.sin(angle);
+            double startRadius = 0.22;
+            level.addParticle(dust, x + dx * startRadius, y, z + dz * startRadius,
+                    dx * 0.105, 0.012, dz * 0.105);
+        }
     }
 }

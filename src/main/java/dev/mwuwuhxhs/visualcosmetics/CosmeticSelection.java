@@ -8,6 +8,7 @@ public final class CosmeticSelection {
     public static Cape cape = Cape.NONE;
     public static Wings wings = Wings.NONE;
     public static Headwear headwear = Headwear.NONE;
+    public static boolean jumpCircle = true;
 
     private CosmeticSelection() {}
 

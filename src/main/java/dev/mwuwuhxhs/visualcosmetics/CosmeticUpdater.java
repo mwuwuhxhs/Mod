@@ -18,6 +18,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class CosmeticUpdater {
+    private static final URI RELEASE_API = URI.create(
+            "https://api.github.com/repos/mwuwuhxhs/Mod/releases/latest");
     private static final URI RELEASE_INFO = URI.create(
             "https://github.com/mwuwuhxhs/Mod/releases/latest/download/latest.json");
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
@@ -37,8 +39,18 @@ public final class CosmeticUpdater {
         status = "Checking GitHub for a newer version...";
         CompletableFuture.runAsync(() -> {
             try {
-                String json = requestText(RELEASE_INFO);
-                String version = jsonValue(json, "version");
+                String version;
+                try {
+                    String release = requestText(RELEASE_API);
+                    version = jsonValue(release, "tag_name");
+                    if (version != null) version = version.replaceFirst("^[vV]", "");
+                } catch (Exception apiError) {
+                    version = null;
+                }
+                if (version == null || version.isBlank()) {
+                    String json = requestText(RELEASE_INFO);
+                    version = jsonValue(json, "version");
+                }
                 if (version == null || version.isBlank()) throw new IOException("Version info is missing");
                 latestVersion = version;
                 String installed = installedVersion();
