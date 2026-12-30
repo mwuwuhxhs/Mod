@@ -54,15 +54,15 @@ public final class WardrobeScreen extends Screen {
     }
 
     private static Component capeLabel() {
-        return Component.literal("Cape: " + CosmeticSelection.cape.name());
+        return Component.literal("Cape: " + switch (CosmeticSelection.cape) { case NONE -> "None"; case BLACK -> "Black"; case WHITE -> "White"; });
     }
 
     private static Component wingsLabel() {
-        return Component.literal("Wings: " + CosmeticSelection.wings.name());
+        return Component.literal("Wings: " + switch (CosmeticSelection.wings) { case NONE -> "None"; case BLACK -> "Black"; case WHITE -> "White"; });
     }
 
     private static Component headwearLabel() {
-        return Component.literal("Headwear: " + CosmeticSelection.headwear.name());
+        return Component.literal("Hat: " + switch (CosmeticSelection.headwear) { case NONE -> "None"; case STRAW_HAT -> "Chinese straw hat"; case ROYAL_CROWN -> "Golden royal crown"; });
     }
 
     @Override
