@@ -20,7 +20,7 @@ import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("visualcosmetics", "textures/entity/cosmetics.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/elytra.png");
     private static final ModelLayerLocation MODEL_LAYER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath("visualcosmetics", "cosmetics"), "main");
 
@@ -60,17 +60,17 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         PartDefinition crown = root.addOrReplaceChild("crown", CubeListBuilder.create(), net.minecraft.client.model.geom.PartPose.ZERO);
         crown.addOrReplaceChild("band", CubeListBuilder.create().texOffs(0, 22).addBox(-4, -9, -4, 8, 1, 8),
                 net.minecraft.client.model.geom.PartPose.ZERO);
-        crown.addOrReplaceChild("front_peak", CubeListBuilder.create().texOffs(0, 31).addBox(-1, -12, -4, 2, 3, 2),
+        crown.addOrReplaceChild("front_peak", CubeListBuilder.create().texOffs(0, 28).addBox(-1, -12, -4, 2, 3, 2),
                 net.minecraft.client.model.geom.PartPose.ZERO);
-        crown.addOrReplaceChild("left_peak", CubeListBuilder.create().texOffs(8, 31).addBox(-4, -11, -1, 2, 2, 2),
+        crown.addOrReplaceChild("left_peak", CubeListBuilder.create().texOffs(8, 28).addBox(-4, -11, -1, 2, 2, 2),
                 net.minecraft.client.model.geom.PartPose.ZERO);
-        crown.addOrReplaceChild("right_peak", CubeListBuilder.create().texOffs(16, 31).addBox(2, -11, -1, 2, 2, 2),
+        crown.addOrReplaceChild("right_peak", CubeListBuilder.create().texOffs(16, 28).addBox(2, -11, -1, 2, 2, 2),
                 net.minecraft.client.model.geom.PartPose.ZERO);
 
         PartDefinition halo = root.addOrReplaceChild("halo", CubeListBuilder.create(), net.minecraft.client.model.geom.PartPose.ZERO);
-        halo.addOrReplaceChild("front", CubeListBuilder.create().texOffs(24, 22).addBox(-4, -11, -4, 8, 1, 1), net.minecraft.client.model.geom.PartPose.ZERO);
-        halo.addOrReplaceChild("back", CubeListBuilder.create().texOffs(24, 24).addBox(-4, -11, 3, 8, 1, 1), net.minecraft.client.model.geom.PartPose.ZERO);
-        halo.addOrReplaceChild("left", CubeListBuilder.create().texOffs(24, 26).addBox(-4, -11, -3, 1, 1, 6), net.minecraft.client.model.geom.PartPose.ZERO);
+        halo.addOrReplaceChild("front", CubeListBuilder.create().texOffs(24, 20).addBox(-4, -11, -4, 8, 1, 1), net.minecraft.client.model.geom.PartPose.ZERO);
+        halo.addOrReplaceChild("back", CubeListBuilder.create().texOffs(24, 22).addBox(-4, -11, 3, 8, 1, 1), net.minecraft.client.model.geom.PartPose.ZERO);
+        halo.addOrReplaceChild("left", CubeListBuilder.create().texOffs(24, 24).addBox(-4, -11, -3, 1, 1, 6), net.minecraft.client.model.geom.PartPose.ZERO);
         halo.addOrReplaceChild("right", CubeListBuilder.create().texOffs(24, 26).addBox(3, -11, -3, 1, 1, 6), net.minecraft.client.model.geom.PartPose.ZERO);
 
         PartDefinition ears = root.addOrReplaceChild("ears", CubeListBuilder.create(), net.minecraft.client.model.geom.PartPose.ZERO);
@@ -80,7 +80,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(40, 0).addBox(-5, 0, 3, 10, 12, 1), net.minecraft.client.model.geom.PartPose.ZERO);
 
-        return LayerDefinition.create(mesh, 64, 64);
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
     @Override
