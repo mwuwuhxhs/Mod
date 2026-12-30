@@ -81,6 +81,11 @@ public final class CosmeticUpdater {
         return newest;
     }
 
+    public static void performAction() {
+        if (updateAvailable) installLatest();
+        else checkForUpdates();
+    }
+
     public static void installLatest() {
         if (!updateAvailable) {
             checkForUpdates();
