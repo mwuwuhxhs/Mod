@@ -15,12 +15,8 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
     );
 
     private static final KeyMapping OPEN_WARDROBE = KeyMappingHelper.registerKeyMapping(
-            new KeyMapping(
-                    "key.visualcosmetics.open_wardrobe",
-                    InputConstants.Type.KEYSYM,
-                    InputConstants.KEY_O,
-                    CATEGORY
-            )
+            new KeyMapping("key.visualcosmetics.open_wardrobe", InputConstants.Type.KEYSYM,
+                    InputConstants.KEY_O, CATEGORY)
     );
 
     @Override
@@ -30,23 +26,30 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_WARDROBE.consumeClick()) {
-                if (client.screen == null) {
-                    client.setScreen(new WardrobeScreen());
-                }
+                if (client.screen == null) client.setScreen(new WardrobeScreen());
             }
 
-            // Keep cosmetic particles out of first-person view.
-            if (client.player != null && client.level != null
-                    && client.options.getCameraType() != CameraType.FIRST_PERSON
-                    && CosmeticSelection.wings != CosmeticSelection.Wings.NONE
-                    && client.player.tickCount % 4 == 0) {
+            if (client.player == null || client.level == null
+                    || client.options.getCameraType() == CameraType.FIRST_PERSON
+                    || CosmeticSelection.wings == CosmeticSelection.Wings.NONE) return;
+
+            // A small cluster rather than one isolated particle every few ticks.
+            if (client.player.tickCount % 2 == 0) {
                 var player = client.player;
-                double back = player.getYRot() * (Math.PI / 180.0);
-                double x = player.getX() + Math.sin(back) * 0.28;
-                double z = player.getZ() - Math.cos(back) * 0.28;
-                client.level.addParticle(ParticleTypes.END_ROD,
-                        x, player.getY() + 1.15, z,
-                        0.0, 0.012, 0.0);
+                double yaw = Math.toRadians(player.getYRot());
+                double backX = Math.sin(yaw);
+                double backZ = -Math.cos(yaw);
+                double sideX = Math.cos(yaw);
+                double sideZ = Math.sin(yaw);
+                for (int i = 0; i < 3; i++) {
+                    double side = (i - 1) * 0.22;
+                    double lift = 0.92 + i * 0.16;
+                    double x = player.getX() + backX * 0.38 + sideX * side;
+                    double z = player.getZ() + backZ * 0.38 + sideZ * side;
+                    client.level.addParticle(ParticleTypes.END_ROD,
+                            x, player.getY() + lift, z,
+                            backX * 0.008, 0.012 + i * 0.002, backZ * 0.008);
+                }
             }
         });
     }
