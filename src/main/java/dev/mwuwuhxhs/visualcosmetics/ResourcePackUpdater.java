@@ -24,8 +24,8 @@ public final class ResourcePackUpdater {
             "https://github.com/mwuwuhxhs/Vanillatouch/releases/latest/download/vanillatouch.zip");
     private static final String PACK_FOLDER = "Vanilla Touch";
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
-    private static volatile String status = "Check resource pack updates";
-    private static volatile String action = "Check pack updates";
+    private static volatile String status = "Нажмите, чтобы проверить обновления Vanilla Touch";
+    private static volatile String action = "Проверить Vanilla Touch";
     private static volatile String latestVersion = "";
     private static volatile boolean updateAvailable;
 
@@ -36,24 +36,24 @@ public final class ResourcePackUpdater {
 
     public static void checkForUpdates() {
         if (!RUNNING.compareAndSet(false, true)) return;
-        action = "Checking pack...";
-        status = "Checking resource pack version on GitHub...";
+        action = "Проверка Vanilla Touch...";
+        status = "Проверяем версию Vanilla Touch на GitHub...";
         CompletableFuture.runAsync(() -> {
             try {
                 String json = requestText(VERSION_URL);
                 java.util.regex.Matcher matcher = java.util.regex.Pattern
                         .compile("\\\"version\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"").matcher(json);
-                if (!matcher.find()) throw new IOException("Resource pack version is missing");
+                if (!matcher.find()) throw new IOException("В ответе GitHub не найдена версия пака");
                 String version = matcher.group(1);
                 latestVersion = version;
                 String installed = installedVersion();
                 updateAvailable = compareVersions(version, installed) > 0;
-                status = updateAvailable ? "Resource pack update available: " + version
-                        : "Resource pack is up to date (" + installed + ")";
-                action = updateAvailable ? "Download pack update" : "Check pack again";
+                status = updateAvailable ? "Доступно обновление Vanilla Touch: " + version
+                        : "Vanilla Touch уже обновлён (" + installed + ")";
+                action = updateAvailable ? "Скачать Vanilla Touch" : "Проверить Vanilla Touch";
             } catch (Exception e) {
-                status = "Pack check failed: " + message(e);
-                action = "Retry pack check";
+                status = "Не удалось проверить Vanilla Touch: " + message(e);
+                action = "Повторить проверку";
             } finally {
                 RUNNING.set(false);
             }
@@ -62,8 +62,8 @@ public final class ResourcePackUpdater {
 
     public static void installLatest() {
         if (!updateAvailable || !RUNNING.compareAndSet(false, true)) return;
-        action = "Downloading pack...";
-        status = "Downloading Vanilla Touch " + latestVersion + "...";
+        action = "Загрузка Vanilla Touch...";
+        status = "Загружаем Vanilla Touch " + latestVersion + "...";
         CompletableFuture.runAsync(() -> {
             Path tempZip = null;
             Path staging = null;
@@ -79,12 +79,12 @@ public final class ResourcePackUpdater {
                         .followRedirects(HttpClient.Redirect.NORMAL).build()
                         .send(request, HttpResponse.BodyHandlers.ofFile(tempZip));
                 if (response.statusCode() != 200 || Files.size(tempZip) < 100)
-                    throw new IOException("Invalid ZIP download (HTTP " + response.statusCode() + ")");
+                    throw new IOException("Некорректный ZIP (HTTP " + response.statusCode() + ")");
 
                 staging = Files.createTempDirectory(packsDir, "vanillatouch-new-");
                 extractSafely(tempZip, staging);
                 if (!Files.isRegularFile(staging.resolve("pack.mcmeta")))
-                    throw new IOException("Downloaded pack is missing pack.mcmeta");
+                    throw new IOException("В архиве отсутствует pack.mcmeta");
 
                 Path target = packsDir.resolve(PACK_FOLDER);
                 if (Files.exists(target)) {
@@ -94,15 +94,15 @@ public final class ResourcePackUpdater {
                 }
                 Files.move(staging, target, StandardCopyOption.REPLACE_EXISTING);
                 staging = null;
+                Files.writeString(target.resolve(".vanillatouch-version"), latestVersion);
                 deleteTree(backup);
                 backup = null;
-                Files.writeString(target.resolve(".vanillatouch-version"), latestVersion);
-                status = "Vanilla Touch " + latestVersion + " installed. Press F3+T to reload resources.";
-                action = "Check pack again";
+                status = "Vanilla Touch " + latestVersion + " установлен. Нажмите F3+T для перезагрузки ресурсов.";
+                action = "Проверить Vanilla Touch";
                 updateAvailable = false;
             } catch (Exception e) {
-                status = "Pack download failed: " + message(e);
-                action = "Retry pack check";
+                status = "Не удалось установить Vanilla Touch: " + message(e);
+                action = "Повторить проверку";
                 try {
                     Path target = FabricLoader.getInstance().getGameDir().resolve("resourcepacks").resolve(PACK_FOLDER);
                     if (backup != null && Files.exists(backup) && !Files.exists(target))
@@ -138,7 +138,7 @@ public final class ResourcePackUpdater {
             ZipEntry entry;
             while ((entry = stream.getNextEntry()) != null) {
                 Path output = destination.resolve(entry.getName()).normalize();
-                if (!output.startsWith(destination)) throw new IOException("Unsafe ZIP entry");
+                if (!output.startsWith(destination)) throw new IOException("Небезопасный путь в ZIP");
                 if (entry.isDirectory()) Files.createDirectories(output);
                 else {
                     Files.createDirectories(output.getParent());
