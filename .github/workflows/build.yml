@@ -36,6 +36,8 @@ jobs:
           JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' | head -n 1)
           test -n "$JAR"
           cp "$JAR" build/release/visualcosmetics.jar
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          printf '{"version":"%s"}\\n' "$VERSION" > build/release/latest.json
 
       - name: Publish latest update
         uses: softprops/action-gh-release@v2
@@ -43,6 +45,6 @@ jobs:
           tag_name: latest
           name: Latest Visual Cosmetics build
           body: Automatically generated latest build for Minecraft 26.1.2.
-          files: build/release/visualcosmetics.jar
+          files: |\n            build/release/visualcosmetics.jar\n            build/release/latest.json
           overwrite_files: true
           make_latest: true
