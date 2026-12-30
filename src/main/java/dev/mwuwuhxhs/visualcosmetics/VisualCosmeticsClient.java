@@ -18,6 +18,8 @@ import net.minecraft.core.particles.DustParticleOptions;
 public final class VisualCosmeticsClient implements ClientModInitializer {
     private Button mainMenuUpdateButton;
     private Button resourcePackUpdateButton;
+    private Button modStatusButton;
+    private Button packStatusButton;
     private boolean wasOnGround = true;
     private boolean jumpStarted = false;
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -36,6 +38,7 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
+                int updateX = screen.width - 248;
                 mainMenuUpdateButton = addWidget(screen, Button.builder(
                         Component.literal(CosmeticUpdater.actionLabel()), button -> {
                             if (CosmeticUpdater.actionLabel().equals("Download update")) {
@@ -44,7 +47,7 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                                 CosmeticUpdater.checkForUpdates();
                             }
                             button.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
-                        }).bounds(screen.width / 2 - 100, screen.height - 54, 200, 20).build());
+                        }).bounds(updateX, 8, 240, 20).build());
                 resourcePackUpdateButton = addWidget(screen, Button.builder(
                         Component.literal(ResourcePackUpdater.actionLabel()), button -> {
                             if (ResourcePackUpdater.actionLabel().equals("Скачать Vanilla Touch")) {
@@ -53,16 +56,24 @@ public final class VisualCosmeticsClient implements ClientModInitializer {
                                 ResourcePackUpdater.checkForUpdates();
                             }
                             button.setMessage(Component.literal(ResourcePackUpdater.actionLabel()));
-                        }).bounds(screen.width / 2 - 100, screen.height - 30, 200, 20).build());
+                        }).bounds(updateX, 32, 240, 20).build());
+                modStatusButton = addWidget(screen, Button.builder(Component.literal(CosmeticUpdater.status()), button -> {}).bounds(updateX, 56, 240, 20).build());
+                packStatusButton = addWidget(screen, Button.builder(Component.literal(ResourcePackUpdater.status()), button -> {}).bounds(updateX, 80, 240, 20).build());
+                modStatusButton.active = false;
+                packStatusButton.active = false;
             } else {
                 mainMenuUpdateButton = null;
                 resourcePackUpdateButton = null;
+                modStatusButton = null;
+                packStatusButton = null;
             }
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.screen instanceof TitleScreen && mainMenuUpdateButton != null) {
                 mainMenuUpdateButton.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
+                if (modStatusButton != null) modStatusButton.setMessage(Component.literal(CosmeticUpdater.status()));
+                if (packStatusButton != null) packStatusButton.setMessage(Component.literal(ResourcePackUpdater.status()));
                 mainMenuUpdateButton.active = !CosmeticUpdater.actionLabel().equals("Checking...")
                         && !CosmeticUpdater.actionLabel().equals("Downloading...");
                 if (resourcePackUpdateButton != null) {
