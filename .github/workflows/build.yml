@@ -40,9 +40,6 @@ jobs:
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
           echo "value=$VERSION" >> "$GITHUB_OUTPUT"
           printf '{"version":"%s"}\n' "$VERSION" > build/release/latest.json
-          PACK_VERSION=$(cat resourcepack/version.txt)
-          (cd resourcepack && zip -qr ../build/release/vanillatouch.zip .)
-          printf '{"version":"%s"}\n' "$PACK_VERSION" > build/release/resourcepack-latest.json
 
       - name: Publish latest update
         if: github.event_name != 'pull_request'
@@ -54,7 +51,5 @@ jobs:
           files: |
             build/release/visualcosmetics.jar
             build/release/latest.json
-            build/release/vanillatouch.zip
-            build/release/resourcepack-latest.json
           overwrite_files: true
           make_latest: true
