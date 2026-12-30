@@ -32,6 +32,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
     private final CosmeticModel headwearModel;
     private final CosmeticModel maskModel;
     private final CosmeticModel auraModel;
+    private final CosmeticModel auraGlowModel;
 
     public static void register() {
         ModelLayerRegistry.registerModelLayer(MODEL_LAYER, CosmeticRenderLayer::createLayer);
@@ -46,6 +47,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
                         modelSet.bakeLayer(MODEL_LAYER),
                         modelSet.bakeLayer(MODEL_LAYER),
                         modelSet.bakeLayer(MODEL_LAYER),
+                        modelSet.bakeLayer(MODEL_LAYER),
                         modelSet.bakeLayer(MODEL_LAYER)));
             }
         });
@@ -53,13 +55,14 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
 
     private CosmeticRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent,
                                 ModelPart wingsRoot, ModelPart capeRoot, ModelPart headwearRoot,
-                                ModelPart maskRoot, ModelPart auraRoot) {
+                                ModelPart maskRoot, ModelPart auraRoot, ModelPart auraGlowRoot) {
         super(parent);
-        wingsModel = new CosmeticModel(wingsRoot, Part.WINGS);
-        capeModel = new CosmeticModel(capeRoot, Part.CAPE);
-        headwearModel = new CosmeticModel(headwearRoot, Part.HEADWEAR);
-        maskModel = new CosmeticModel(maskRoot, Part.MASK);
-        auraModel = new CosmeticModel(auraRoot, Part.AURA);
+        wingsModel = new CosmeticModel(wingsRoot, Part.WINGS, false);
+        capeModel = new CosmeticModel(capeRoot, Part.CAPE, false);
+        headwearModel = new CosmeticModel(headwearRoot, Part.HEADWEAR, false);
+        maskModel = new CosmeticModel(maskRoot, Part.MASK, false);
+        auraModel = new CosmeticModel(auraRoot, Part.AURA, false);
+        auraGlowModel = new CosmeticModel(auraGlowRoot, Part.AURA, true);
     }
 
     private static LayerDefinition createLayer() {
@@ -205,13 +208,14 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             // Cancel the avatar's facing rotation: the orbit follows the player's
             // world position, but does not inherit torso/body yaw.
             poseStack.mulPose(Axis.YP.rotationDegrees(-yRot));
-            // A larger full-bright copy creates a visible halo around the ribbon;
-            // the sharper inner pass keeps the spiral itself crisp.
+            // A translucent, expanded pass produces a soft halo rather than a second solid ribbon.
             int auraTint = CosmeticSelection.auraColor.argb;
             poseStack.pushPose();
-            poseStack.scale(1.24F, 1.08F, 1.24F);
-            renderColoredCutoutModel(auraModel, TEXTURE, poseStack, collector, 0x00F000F0, state, auraTint, 0);
+            poseStack.scale(1.17F, 1.06F, 1.17F);
+            renderColoredCutoutModel(auraGlowModel, TEXTURE, poseStack, collector, 0x00F000F0,
+                    state, (auraTint & 0x00FFFFFF) | 0x55000000, 0);
             poseStack.popPose();
+            // The original opaque ribbon stays sharp in front of the halo.
             renderColoredCutoutModel(auraModel, TEXTURE, poseStack, collector, 0x00F000F0, state, auraTint, 0);
             poseStack.popPose();
         }
@@ -269,8 +273,8 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         private final ModelPart aura;
         private final ModelPart[] auraSegments;
 
-        private CosmeticModel(ModelPart root, Part part) {
-            super(root, RenderTypes::entityCutout);
+        private CosmeticModel(ModelPart root, Part part, boolean translucent) {
+            super(root, translucent ? RenderTypes::entityTranslucent : RenderTypes::entityCutout);
             this.part = part;
             wings = root.getChild("wings");
             cape = root.getChild("cape");
