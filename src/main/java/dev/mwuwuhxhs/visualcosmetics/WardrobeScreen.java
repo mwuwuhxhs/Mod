@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class WardrobeScreen extends Screen {
-    private static final int PANEL_WIDTH = 320;
+    private static final int PANEL_WIDTH = 500;
     private static final int PANEL_HEIGHT = 350;
     private Button updaterButton;
 
@@ -18,46 +18,48 @@ public final class WardrobeScreen extends Screen {
     protected void init() {
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
-        int x = left + 24;
-        int w = PANEL_WIDTH - 48;
+        int cosmeticX = left + 32;
+        int cosmeticWidth = 280;
+        int sideX = left + 344;
+        int sideWidth = 132;
 
         this.addRenderableWidget(Button.builder(capeLabel(), button -> {
             CosmeticSelection.cape = CosmeticSelection.next(CosmeticSelection.cape);
             CosmeticSelection.save();
             button.setMessage(capeLabel());
-        }).bounds(x, top + 64, w, 22).build());
+        }).bounds(cosmeticX, top + 64, cosmeticWidth, 22).build());
 
         this.addRenderableWidget(Button.builder(wingsLabel(), button -> {
             CosmeticSelection.wings = CosmeticSelection.next(CosmeticSelection.wings);
             CosmeticSelection.save();
             button.setMessage(wingsLabel());
-        }).bounds(x, top + 92, w, 22).build());
+        }).bounds(cosmeticX, top + 92, cosmeticWidth, 22).build());
 
         this.addRenderableWidget(Button.builder(headwearLabel(), button -> {
             CosmeticSelection.headwear = CosmeticSelection.next(CosmeticSelection.headwear);
             CosmeticSelection.save();
             button.setMessage(headwearLabel());
-        }).bounds(x, top + 120, w, 22).build());
+        }).bounds(cosmeticX, top + 120, cosmeticWidth, 22).build());
 
         this.addRenderableWidget(Button.builder(maskLabel(), button -> {
             CosmeticSelection.mask = CosmeticSelection.next(CosmeticSelection.mask);
             CosmeticSelection.save();
             button.setMessage(maskLabel());
-        }).bounds(x, top + 148, w, 22).build());
+        }).bounds(cosmeticX, top + 148, cosmeticWidth, 22).build());
 
         this.addRenderableWidget(Button.builder(jumpCircleLabel(), button -> {
             CosmeticSelection.jumpCircle = !CosmeticSelection.jumpCircle;
             CosmeticSelection.save();
             button.setMessage(jumpCircleLabel());
-        }).bounds(x, top + 176, w, 22).build());
+        }).bounds(cosmeticX, top + 176, cosmeticWidth, 22).build());
 
         this.addRenderableWidget(Button.builder(auraLabel(), button -> {
             CosmeticSelection.aura = !CosmeticSelection.aura;
             CosmeticSelection.save();
             button.setMessage(auraLabel());
-        }).bounds(x, top + 204, w, 22).build());
+        }).bounds(cosmeticX, top + 204, cosmeticWidth, 22).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("Сбросить"), button -> {
+        this.addRenderableWidget(Button.builder(Component.literal("Сбросить косметику"), button -> {
             CosmeticSelection.cape = CosmeticSelection.Cape.NONE;
             CosmeticSelection.wings = CosmeticSelection.Wings.NONE;
             CosmeticSelection.headwear = CosmeticSelection.Headwear.NONE;
@@ -66,24 +68,19 @@ public final class WardrobeScreen extends Screen {
             CosmeticSelection.jumpCircle = false;
             CosmeticSelection.save();
             this.rebuildWidgets();
-        }).bounds(x, top + 236, 130, 22).build());
+        }).bounds(cosmeticX, top + 242, cosmeticWidth, 22).build());
+
+        // Keep updater and close controls in a separate right-hand column.
+        updaterButton = this.addRenderableWidget(Button.builder(
+                Component.literal(CosmeticUpdater.actionLabel()), button -> CosmeticUpdater.performAction())
+                .bounds(sideX, top + 142, sideWidth, 24).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> this.onClose())
-                .bounds(x + 142, top + 236, 130, 22).build());
-
-        updaterButton = this.addRenderableWidget(Button.builder(
-                Component.literal(CosmeticUpdater.actionLabel()), button -> {
-                    if (CosmeticUpdater.actionLabel().contains("Установить")
-                            || CosmeticUpdater.actionLabel().contains("Скачать")) {
-                        CosmeticUpdater.installLatest();
-                    } else {
-                        CosmeticUpdater.checkForUpdates();
-                    }
-                }).bounds(x, top + 286, w, 24).build());
+                .bounds(sideX, top + 286, sideWidth, 22).build());
     }
 
     private static Component maskLabel() {
-        return Component.literal("Маска: " + switch (CosmeticSelection.mask) {
+        return Component.literal("Маска на всё лицо: " + switch (CosmeticSelection.mask) {
             case NONE -> "Нет"; case BLACK -> "Чёрная"; case WHITE -> "Белая"; case RED -> "Красная";
         });
     }
@@ -110,7 +107,10 @@ public final class WardrobeScreen extends Screen {
 
     private static Component headwearLabel() {
         return Component.literal("Головной убор: " + switch (CosmeticSelection.headwear) {
-            case NONE -> "Нет"; case STRAW_HAT -> "Соломенная шляпа"; case ROYAL_CROWN -> "Королевская корона"; case DEVIL_HORNS -> "Рога дьявола";
+            case NONE -> "Нет";
+            case STRAW_HAT -> "Соломенная шляпа";
+            case ROYAL_CROWN -> "Королевская корона";
+            case DEVIL_HORNS -> "Рога дьявола";
         });
     }
 
@@ -119,6 +119,8 @@ public final class WardrobeScreen extends Screen {
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
         int right = left + PANEL_WIDTH;
+        int sideCenter = left + 410;
+
         graphics.fill(left - 2, top - 2, right + 2, top + PANEL_HEIGHT + 2, 0xC0101420);
         graphics.fill(left, top, right, top + PANEL_HEIGHT, 0xF01B2232);
         graphics.fill(left + 2, top + 2, right - 2, top + 46, 0xFF293750);
@@ -127,14 +129,19 @@ public final class WardrobeScreen extends Screen {
                 top + 12, 0xFFFFFFFF);
         graphics.centeredText(this.font, Component.literal("ГАРДЕРОБ ПЕРСОНАЖА"), this.width / 2,
                 top + 29, 0xFFBBD7F5);
-        graphics.fill(left + 16, top + 52, right - 16, top + 229, 0x503B4D68);
-        graphics.centeredText(this.font, Component.literal("КОСМЕТИКА"), this.width / 2,
-                top + 53, 0xFF8CDBFF);
-        graphics.fill(left + 16, top + 238, right - 16, top + 278, 0x503B4D68);
-        graphics.centeredText(this.font, Component.literal("ОБНОВЛЕНИЕ МОДА"), this.width / 2,
-                top + 241, 0xFF8CDBFF);
-        graphics.centeredText(this.font, Component.literal(CosmeticUpdater.status()), this.width / 2,
-                top + 266, 0xFFE0E8F5);
+
+        graphics.fill(left + 20, top + 52, left + 324, top + 274, 0x503B4D68);
+        graphics.centeredText(this.font, Component.literal("КОСМЕТИКА"), left + 172,
+                top + 54, 0xFF8CDBFF);
+
+        graphics.fill(left + 336, top + 52, right - 16, top + 274, 0x503B4D68);
+        graphics.centeredText(this.font, Component.literal("ОБНОВЛЕНИЕ"), sideCenter,
+                top + 96, 0xFF8CDBFF);
+        graphics.centeredText(this.font, Component.literal(CosmeticUpdater.status()), sideCenter,
+                top + 178, 0xFFE0E8F5);
+        graphics.centeredText(this.font, Component.literal("Кнопки управления"), sideCenter,
+                top + 264, 0xFFBBD7F5);
+
         if (updaterButton != null) {
             updaterButton.setMessage(Component.literal(CosmeticUpdater.actionLabel()));
             String action = CosmeticUpdater.actionLabel();
