@@ -20,7 +20,7 @@ import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/elytra.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("visualcosmetics", "textures/cosmetics.png");
     private static final ModelLayerLocation MODEL_LAYER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath("visualcosmetics", "cosmetics"), "main");
 
