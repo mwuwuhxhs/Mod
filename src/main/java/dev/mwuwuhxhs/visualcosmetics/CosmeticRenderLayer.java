@@ -78,7 +78,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         ears.addOrReplaceChild("right_ear", CubeListBuilder.create().texOffs(36, 0).addBox(2, -13, -1, 2, 4, 2), net.minecraft.client.model.geom.PartPose.ZERO);
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create()
-                .texOffs(40, 0).addBox(-5, 0, 3, 10, 12, 1), net.minecraft.client.model.geom.PartPose.ZERO);
+                .texOffs(40, 0).addBox(-5, 0, 3, 10, 16, 1), net.minecraft.client.model.geom.PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 64, 32);
     }
@@ -99,8 +99,18 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);
         int color = wingColor();
+        model.headwearPass = false;
         renderColoredCutoutModel(model, TEXTURE, poseStack, collector, light, state, color, 0);
         poseStack.popPose();
+
+        if (CosmeticSelection.headwear != CosmeticSelection.Headwear.NONE) {
+            poseStack.pushPose();
+            this.getParentModel().head.translateAndRotate(poseStack);
+            model.headwearPass = true;
+            renderColoredCutoutModel(model, TEXTURE, poseStack, collector, light, state, 0xFFFFFFFF, 0);
+            model.headwearPass = false;
+            poseStack.popPose();
+        }
     }
 
     private static int wingColor() {
@@ -125,6 +135,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         private final ModelPart halo;
         private final ModelPart ears;
         private final ModelPart cape;
+        private boolean headwearPass;
 
         private CosmeticModel(ModelPart root) {
             super(root, RenderTypes::entityCutout);
@@ -140,11 +151,11 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         @Override
         public void setupAnim(AvatarRenderState state) {
             resetPose();
-            wings.visible = CosmeticSelection.wings != CosmeticSelection.Wings.NONE;
-            crown.visible = CosmeticSelection.headwear == CosmeticSelection.Headwear.CROWN;
-            halo.visible = CosmeticSelection.headwear == CosmeticSelection.Headwear.HALO;
-            ears.visible = CosmeticSelection.headwear == CosmeticSelection.Headwear.CAT_EARS;
-            cape.visible = CosmeticSelection.cape != CosmeticSelection.Cape.NONE;
+            wings.visible = !headwearPass && CosmeticSelection.wings != CosmeticSelection.Wings.NONE;
+            crown.visible = headwearPass && CosmeticSelection.headwear == CosmeticSelection.Headwear.CROWN;
+            halo.visible = headwearPass && CosmeticSelection.headwear == CosmeticSelection.Headwear.HALO;
+            ears.visible = headwearPass && CosmeticSelection.headwear == CosmeticSelection.Headwear.CAT_EARS;
+            cape.visible = !headwearPass && CosmeticSelection.cape != CosmeticSelection.Cape.NONE;
 
             float slowFlap = (float) Math.sin(state.ageInTicks * 0.075F) * 0.075F;
             leftWing.zRot = -0.12F - slowFlap;
