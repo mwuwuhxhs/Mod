@@ -90,7 +90,7 @@ public final class WardrobeScreen extends Screen {
                 .bounds(sideX, top + 130, sideWidth, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> this.onClose())
-                .bounds(sideX, top + 286, sideWidth, 18).build());
+                .bounds(sideX, top + 232, sideWidth, 18).build());
     }
 
     private static Component maskLabel() {
@@ -159,8 +159,9 @@ public final class WardrobeScreen extends Screen {
         graphics.fill(left + 274, top + 48, right - 12, top + 260, 0x503B4D68);
         graphics.centeredText(this.font, Component.literal("ОБНОВЛЕНИЕ"), sideCenter,
                 top + 90, 0xFF8CDBFF);
-        graphics.centeredText(this.font, Component.literal(CosmeticUpdater.status()), sideCenter,
-                top + 156, 0xFFE0E8F5);
+        String updateStatus = CosmeticUpdater.status();
+        graphics.centeredText(this.font, Component.literal(updateStatus), sideCenter,
+                top + 166, 0xFFE0E8F5);
         graphics.centeredText(this.font, Component.literal("Кнопки управления"), sideCenter,
                 top + 218, 0xFFBBD7F5);
 
