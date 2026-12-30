@@ -29,6 +29,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
     private final CosmeticModel wingsModel;
     private final CosmeticModel capeModel;
     private final CosmeticModel headwearModel;
+    private final CosmeticModel auraModel;
 
     public static void register() {
         ModelLayerRegistry.registerModelLayer(MODEL_LAYER, CosmeticRenderLayer::createLayer);
@@ -41,17 +42,20 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
                 helper.register(new CosmeticRenderLayer(parent,
                         modelSet.bakeLayer(MODEL_LAYER),
                         modelSet.bakeLayer(MODEL_LAYER),
+                        modelSet.bakeLayer(MODEL_LAYER),
                         modelSet.bakeLayer(MODEL_LAYER)));
             }
         });
     }
 
     private CosmeticRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent,
-                                ModelPart wingsRoot, ModelPart capeRoot, ModelPart headwearRoot) {
+                                ModelPart wingsRoot, ModelPart capeRoot, ModelPart headwearRoot,
+                                ModelPart auraRoot) {
         super(parent);
         wingsModel = new CosmeticModel(wingsRoot, Part.WINGS);
         capeModel = new CosmeticModel(capeRoot, Part.CAPE);
         headwearModel = new CosmeticModel(headwearRoot, Part.HEADWEAR);
+        auraModel = new CosmeticModel(auraRoot, Part.AURA);
     }
 
     private static LayerDefinition createLayer() {
@@ -64,6 +68,12 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         addWingGeometry(left, 1.0F);
         PartDefinition right = wings.addOrReplaceChild("right_wing", CubeListBuilder.create(), PartPose.offset(-2, -1, 2));
         addWingGeometry(right, -1.0F);
+
+        PartDefinition aura = root.addOrReplaceChild("aura", CubeListBuilder.create(), PartPose.ZERO);
+        for (int i = 0; i < 56; i++) {
+            aura.addOrReplaceChild("ribbon_" + i, CubeListBuilder.create().texOffs(0, 0)
+                    .addBox(-0.15F, -0.22F, -0.035F, 0.30F, 0.44F, 0.07F), PartPose.ZERO);
+        }
 
         PartDefinition cape = root.addOrReplaceChild("cape", CubeListBuilder.create(), PartPose.ZERO);
         cape.addOrReplaceChild("cloth", CubeListBuilder.create()
@@ -146,6 +156,12 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         if (client.player == null || state.id != client.player.getId()
                 || state.isInvisible || state.isSpectator) return;
 
+        if (CosmeticSelection.aura && !client.options.getCameraType().isFirstPerson()) {
+            poseStack.pushPose();
+            renderColoredCutoutModel(auraModel, TEXTURE, poseStack, collector, light, state, 0xFF73E9FF, 0);
+            poseStack.popPose();
+        }
+
         if (CosmeticSelection.wings != CosmeticSelection.Wings.NONE) {
             poseStack.pushPose();
             getParentModel().body.translateAndRotate(poseStack);
@@ -172,7 +188,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         }
     }
 
-    private enum Part { WINGS, CAPE, HEADWEAR }
+    private enum Part { WINGS, CAPE, HEADWEAR, AURA }
 
     private static final class CosmeticModel extends net.minecraft.client.model.Model<AvatarRenderState> {
         private final Part part;
@@ -180,6 +196,8 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
         private final ModelPart cape;
         private final ModelPart hat;
         private final ModelPart crown;
+        private final ModelPart aura;
+        private final ModelPart[] auraSegments;
 
         private CosmeticModel(ModelPart root, Part part) {
             super(root, RenderTypes::entityCutout);
@@ -188,6 +206,11 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
             cape = root.getChild("cape");
             hat = root.getChild("hat");
             crown = root.getChild("crown");
+            aura = root.getChild("aura");
+            auraSegments = new ModelPart[56];
+            for (int i = 0; i < auraSegments.length; i++) {
+                auraSegments[i] = aura.getChild("ribbon_" + i);
+            }
         }
 
         @Override
@@ -199,6 +222,22 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
                     && CosmeticSelection.headwear == CosmeticSelection.Headwear.STRAW_HAT;
             crown.visible = part == Part.HEADWEAR
                     && CosmeticSelection.headwear == CosmeticSelection.Headwear.ROYAL_CROWN;
+            aura.visible = part == Part.AURA && CosmeticSelection.aura;
+
+            if (part == Part.AURA) {
+                // A single continuous-looking ribbon travels upward, then re-enters at the feet.
+                double phase = (state.ageInTicks * 0.01) % 1.0;
+                for (int i = 0; i < auraSegments.length; i++) {
+                    double progress = (i / (double) auraSegments.length + phase) % 1.0;
+                    double angle = progress * Math.PI * 2.0 * 1.65;
+                    float radius = 0.62F;
+                    ModelPart segment = auraSegments[i];
+                    segment.setPos((float) Math.cos(angle) * radius,
+                            -1.0F - (float) progress * 22.0F,
+                            (float) Math.sin(angle) * radius);
+                    segment.yRot = (float) angle + (float) (Math.PI * 0.5);
+                }
+            }
 
             // Gentle idle movement; the mirrored roots move in opposite directions.
             float flap = (float) Math.sin(state.ageInTicks * 0.11F) * 0.11F;
